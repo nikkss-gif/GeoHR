@@ -1,0 +1,609 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum SystemRole {
+  SUPER_ADMIN
+  HR_ADMIN
+  DEPT_MANAGER
+  PROJECT_MANAGER
+  FINANCE_MANAGER
+  RECRUITER
+  EMPLOYEE
+  ADVISOR_VIEWER
+}
+
+enum VerificationStatus {
+  VERIFIED
+  PENDING_HR_VERIFICATION
+  PLACEHOLDER
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERN
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  INACTIVE
+  TERMINATED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  HALF_DAY
+  LATE
+  ON_LEAVE
+  HOLIDAY
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum PayrollStatus {
+  DRAFT
+  PROCESSED
+  PAID
+}
+
+enum DocumentCategory {
+  OFFER_LETTER
+  EXPERIENCE_LETTER
+  CONTRACT
+  ID_PROOF
+  PAYSLIP
+  POLICY
+  OTHER
+}
+
+enum NotificationType {
+  LEAVE
+  ATTENDANCE
+  PAYROLL
+  ANNOUNCEMENT
+  DOCUMENT
+  SYSTEM
+}
+
+enum HolidayType {
+  PUBLIC
+  COMPANY
+  OPTIONAL
+}
+
+enum ProjectStatus {
+  ACTIVE
+  PLANNING
+  ON_HOLD
+  COMPLETED
+}
+
+enum JobStatus {
+  OPEN
+  PAUSED
+  CLOSED
+}
+
+enum CandidateStage {
+  APPLIED
+  SCREENING
+  INTERVIEW
+  OFFER
+  HIRED
+  REJECTED
+}
+
+model Company {
+  id                  String   @id @default(cuid())
+  slug                String   @unique
+  name                String   @unique
+  legalName           String   @map("legal_name")
+  overview            String?
+  website             String?
+  supportEmail        String?  @map("support_email")
+  phone               String?
+  address             String?
+  businessAreas       Json?    @map("business_areas")
+  currency            String   @default("INR")
+  timezone            String   @default("Asia/Kolkata")
+  workStartTime       String   @default("09:30") @map("work_start_time")
+  workEndTime         String   @default("18:30") @map("work_end_time")
+  lateGraceMinutes    Int      @default(15) @map("late_grace_minutes")
+  workingDaysPerWeek  Int      @default(5) @map("working_days_per_week")
+  defaultAnnualLeaves Int      @default(20) @map("default_annual_leaves")
+  isDefault           Boolean  @default(false) @map("is_default")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  users        User[]
+  departments  Department[]
+  employees    Employee[]
+  advisors     Advisor[]
+  projects     Project[]
+  jobOpenings  JobOpening[]
+  holidays     Holiday[]
+  leaveTypes   LeaveType[]
+  activityLogs ActivityLog[]
+
+  @@map("companies")
+}
+
+model Designation {
+  id          String   @id @default(cuid())
+  title       String   @unique
+  category    String
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  employees Employee[]
+
+  @@map("designations")
+}
+
+model RolePermission {
+  id         String     @id @default(cuid())
+  systemRole SystemRole @map("system_role")
+  module     String
+  canView    Boolean    @default(false) @map("can_view")
+  canCreate  Boolean    @default(false) @map("can_create")
+  canEdit    Boolean    @default(false) @map("can_edit")
+  canDelete  Boolean    @default(false) @map("can_delete")
+  canApprove Boolean    @default(false) @map("can_approve")
+
+  @@unique([systemRole, module])
+  @@map("role_permissions")
+}
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique
+  passwordHash      String     @map("password_hash")
+  role              Role       @default(EMPLOYEE)
+  systemRole        SystemRole @default(EMPLOYEE) @map("system_role")
+  companyId         String?    @map("company_id")
+  isActive          Boolean    @default(true) @map("is_active")
+  lastLoginAt       DateTime?  @map("last_login_at")
+  notificationPrefs Json?      @map("notification_prefs")
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  company           Company?       @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  employee          Employee?
+  uploadedDocuments Document[]     @relation("UploadedDocuments")
+  notifications     Notification[]
+  activityLogs      ActivityLog[]
+  generatedPayrolls Payroll[]      @relation("GeneratedPayrolls")
+
+  @@map("users")
+}
+
+model Department {
+  id             String   @id @default(cuid())
+  companyId      String?  @map("company_id")
+  name           String
+  code           String
+  description    String?
+  location       String?
+  budget         Float?
+  isProposed     Boolean  @default(false) @map("is_proposed")
+  headEmployeeId String?  @map("head_employee_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  company     Company?     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  head        Employee?    @relation("DepartmentHead", fields: [headEmployeeId], references: [id], onDelete: SetNull)
+  employees   Employee[]   @relation("DepartmentEmployees")
+  projects    Project[]
+  jobOpenings JobOpening[]
+
+  @@unique([companyId, name])
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("departments")
+}
+
+model Employee {
+  id                       String             @id @default(cuid())
+  companyId                String?            @map("company_id")
+  employeeCode             String             @unique @map("employee_code")
+  userId                   String             @unique @map("user_id")
+  departmentId             String?            @map("department_id")
+  designationId            String?            @map("designation_id")
+  managerId                String?            @map("manager_id")
+  firstName                String             @map("first_name")
+  lastName                 String             @map("last_name")
+  email                    String             @unique
+  phone                    String?
+  personalEmail            String?            @map("personal_email")
+  dateOfBirth              DateTime?          @map("date_of_birth")
+  gender                   String?
+  maritalStatus            String?            @map("marital_status")
+  avatarUrl                String?            @map("avatar_url")
+  designation              String
+  employmentType           EmploymentType     @default(FULL_TIME) @map("employment_type")
+  status                   EmployeeStatus     @default(ACTIVE)
+  verificationStatus       VerificationStatus @default(VERIFIED) @map("verification_status")
+  isPublicImport           Boolean            @default(false) @map("is_public_import")
+  notes                    String?
+  joiningDate              DateTime?          @map("joining_date")
+  workLocation             String?            @map("work_location")
+  address                  String?
+  city                     String?
+  state                    String?
+  country                  String?
+  postalCode               String?            @map("postal_code")
+  emergencyContactName     String?            @map("emergency_contact_name")
+  emergencyContactPhone    String?            @map("emergency_contact_phone")
+  emergencyContactRelation String?            @map("emergency_contact_relation")
+  createdAt                DateTime           @default(now()) @map("created_at")
+  updatedAt                DateTime           @updatedAt @map("updated_at")
+
+  company           Company?         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department        Department?      @relation("DepartmentEmployees", fields: [departmentId], references: [id], onDelete: SetNull)
+  designationMaster Designation?     @relation(fields: [designationId], references: [id], onDelete: SetNull)
+  headedDepartments Department[]     @relation("DepartmentHead")
+  manager           Employee?        @relation("EmployeeManager", fields: [managerId], references: [id], onDelete: SetNull)
+  subordinates      Employee[]       @relation("EmployeeManager")
+  attendance        Attendance[]
+  leaves            Leave[]          @relation("EmployeeLeaves")
+  reviewedLeaves    Leave[]          @relation("LeaveReviewer")
+  salaryStructure   SalaryStructure?
+  payrolls          Payroll[]
+  documents         Document[]
+  managedProjects   Project[]        @relation("ProjectManager")
+  projectMembers    ProjectMember[]
+
+  @@index([companyId])
+  @@index([departmentId])
+  @@index([status])
+  @@map("employees")
+}
+
+model Advisor {
+  id                  String             @id @default(cuid())
+  companyId           String             @map("company_id")
+  firstName           String             @map("first_name")
+  lastName            String             @map("last_name")
+  title               String
+  category            String             @default("Advisory Board")
+  verificationStatus  VerificationStatus @default(PENDING_HR_VERIFICATION) @map("verification_status")
+  isConfirmedEmployee Boolean            @default(false) @map("is_confirmed_employee")
+  notes               String?
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("advisors")
+}
+
+model Project {
+  id                String        @id @default(cuid())
+  companyId         String        @map("company_id")
+  name              String
+  code              String
+  description       String?
+  category          String?
+  status            ProjectStatus @default(ACTIVE)
+  departmentId      String?       @map("department_id")
+  managerId         String?       @map("manager_id")
+  isPublicReference Boolean       @default(false) @map("is_public_reference")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  company    Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  department Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  manager    Employee?       @relation("ProjectManager", fields: [managerId], references: [id], onDelete: SetNull)
+  members    ProjectMember[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id         String   @id @default(cuid())
+  projectId  String   @map("project_id")
+  employeeId String   @map("employee_id")
+  role       String   @default("Contributor")
+  assignedAt DateTime @default(now()) @map("assigned_at")
+
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, employeeId])
+  @@map("project_members")
+}
+
+model JobOpening {
+  id             String         @id @default(cuid())
+  companyId      String         @map("company_id")
+  title          String
+  departmentId   String?        @map("department_id")
+  designation    String
+  location       String         @default("Jaipur / Hybrid")
+  employmentType EmploymentType @default(FULL_TIME) @map("employment_type")
+  openingsCount  Int            @default(1) @map("openings_count")
+  status         JobStatus      @default(OPEN)
+  description    String?
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  candidates Candidate[]
+
+  @@index([companyId])
+  @@map("job_openings")
+}
+
+model Candidate {
+  id            String         @id @default(cuid())
+  jobOpeningId  String         @map("job_opening_id")
+  fullName      String         @map("full_name")
+  email         String
+  phone         String?
+  stage         CandidateStage @default(APPLIED)
+  interviewDate DateTime?      @map("interview_date")
+  notes         String?
+  rating        Int?
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  jobOpening JobOpening @relation(fields: [jobOpeningId], references: [id], onDelete: Cascade)
+
+  @@index([jobOpeningId])
+  @@map("candidates")
+}
+
+model Attendance {
+  id          String           @id @default(cuid())
+  employeeId  String           @map("employee_id")
+  date        DateTime         @db.Date
+  checkIn     DateTime?        @map("check_in")
+  checkOut    DateTime?        @map("check_out")
+  status      AttendanceStatus @default(PRESENT)
+  workHours   Float?           @map("work_hours")
+  lateMinutes Int              @default(0) @map("late_minutes")
+  isLate      Boolean          @default(false) @map("is_late")
+  notes       String?
+  location    String?
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, date])
+  @@index([date])
+  @@index([status])
+  @@map("attendance")
+}
+
+model LeaveType {
+  id                 String   @id @default(cuid())
+  companyId          String?  @map("company_id")
+  name               String   @unique
+  code               String   @unique
+  description        String?
+  defaultDaysPerYear Int      @default(12) @map("default_days_per_year")
+  isPaid             Boolean  @default(true) @map("is_paid")
+  carryForward       Boolean  @default(false) @map("carry_forward")
+  color              String   @default("#0C7C49")
+  isActive           Boolean  @default(true) @map("is_active")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  leaves  Leave[]
+
+  @@map("leave_types")
+}
+
+model Leave {
+  id            String      @id @default(cuid())
+  employeeId    String      @map("employee_id")
+  leaveTypeId   String      @map("leave_type_id")
+  startDate     DateTime    @map("start_date") @db.Date
+  endDate       DateTime    @map("end_date") @db.Date
+  totalDays     Float       @map("total_days")
+  isHalfDay     Boolean     @default(false) @map("is_half_day")
+  reason        String
+  status        LeaveStatus @default(PENDING)
+  reviewedById  String?     @map("reviewed_by_id")
+  reviewedAt    DateTime?   @map("reviewed_at")
+  reviewComment String?     @map("review_comment")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  employee   Employee  @relation("EmployeeLeaves", fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType  LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+  reviewedBy Employee? @relation("LeaveReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([employeeId])
+  @@index([status])
+  @@index([startDate, endDate])
+  @@map("leaves")
+}
+
+model SalaryStructure {
+  id                 String   @id @default(cuid())
+  employeeId         String   @unique @map("employee_id")
+  basicSalary        Float    @map("basic_salary")
+  hra                Float    @default(0)
+  transportAllowance Float    @default(0) @map("transport_allowance")
+  medicalAllowance   Float    @default(0) @map("medical_allowance")
+  specialAllowance   Float    @default(0) @map("special_allowance")
+  bonus              Float    @default(0)
+  pfDeduction        Float    @default(0) @map("pf_deduction")
+  taxDeduction       Float    @default(0) @map("tax_deduction")
+  professionalTax    Float    @default(0) @map("professional_tax")
+  otherDeductions    Float    @default(0) @map("other_deductions")
+  currency           String   @default("INR")
+  effectiveFrom      DateTime @default(now()) @map("effective_from")
+  bankName           String?  @map("bank_name")
+  bankAccountNumber  String?  @map("bank_account_number")
+  taxId              String?  @map("tax_id")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@map("salary_structures")
+}
+
+model Payroll {
+  id              String        @id @default(cuid())
+  employeeId      String        @map("employee_id")
+  month           Int
+  year            Int
+  payPeriodStart  DateTime      @map("pay_period_start") @db.Date
+  payPeriodEnd    DateTime      @map("pay_period_end") @db.Date
+  workingDays     Int           @default(22) @map("working_days")
+  presentDays     Float         @default(22) @map("present_days")
+  leaveDays       Float         @default(0) @map("leave_days")
+  basicSalary     Float         @map("basic_salary")
+  totalAllowances Float         @map("total_allowances")
+  grossSalary     Float         @map("gross_salary")
+  totalDeductions Float         @map("total_deductions")
+  netSalary       Float         @map("net_salary")
+  breakdown       Json?
+  status          PayrollStatus @default(PROCESSED)
+  paymentDate     DateTime?     @map("payment_date")
+  paymentRef      String?       @map("payment_ref")
+  notes           String?
+  generatedById   String?       @map("generated_by_id")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  generatedBy User?    @relation("GeneratedPayrolls", fields: [generatedById], references: [id], onDelete: SetNull)
+
+  @@unique([employeeId, month, year])
+  @@index([month, year])
+  @@map("payroll")
+}
+
+model Document {
+  id            String           @id @default(cuid())
+  employeeId    String?          @map("employee_id")
+  uploadedById  String           @map("uploaded_by_id")
+  title         String
+  category      DocumentCategory @default(OTHER)
+  description   String?
+  fileName      String           @map("file_name")
+  originalName  String           @map("original_name")
+  mimeType      String           @map("mime_type")
+  fileSize      Int              @map("file_size")
+  filePath      String           @map("file_path")
+  isCompanyWide Boolean          @default(false) @map("is_company_wide")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  uploadedBy User      @relation("UploadedDocuments", fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+  @@index([category])
+  @@map("documents")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  title     String
+  message   String
+  type      NotificationType @default(SYSTEM)
+  isRead    Boolean          @default(false) @map("is_read")
+  link      String?
+  metadata  Json?
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+model Holiday {
+  id          String      @id @default(cuid())
+  companyId   String?     @map("company_id")
+  name        String
+  date        DateTime    @db.Date
+  type        HolidayType @default(PUBLIC)
+  description String?
+  isRecurring Boolean     @default(false) @map("is_recurring")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([date])
+  @@index([companyId])
+  @@map("holidays")
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  companyId  String?  @map("company_id")
+  userId     String?  @map("user_id")
+  actorName  String   @map("actor_name")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  details    String
+  metadata   Json?
+  ipAddress  String?  @map("ip_address")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entityType])
+  @@index([companyId])
+  @@map("activity_logs")
+}
+
+model CompanySetting {
+  id                  String   @id @default("default")
+  companyName         String   @default("Optatech Innovations") @map("company_name")
+  legalName           String   @default("Optatech Innovations Pvt. Ltd.") @map("legal_name")
+  tagline             String?  @default("Intelligent Technology Systems & Digital Solutions")
+  website             String?  @default("https://www.optatechinnovation.com/")
+  supportEmail        String?  @default("hr@optatech.demo") @map("support_email")
+  phone               String?  @default("+91 (Demo Placeholder)")
+  address             String?  @default("India")
+  timezone            String   @default("Asia/Kolkata")
+  currency            String   @default("INR")
+  workStartTime       String   @default("09:30") @map("work_start_time")
+  workEndTime         String   @default("18:30") @map("work_end_time")
+  lateGraceMinutes    Int      @default(15) @map("late_grace_minutes")
+  workingDaysPerWeek  Int      @default(5) @map("working_days_per_week")
+  defaultAnnualLeaves Int      @default(20) @map("default_annual_leaves")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("company_settings")
+}

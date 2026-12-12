@@ -1,0 +1,249 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 140 9% 95.5%;
+    --foreground: 150 18% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 150 18% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 150 18% 12%;
+    --primary: 153 82% 27%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 150 8% 46%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 140 10% 94%;
+    --muted-foreground: 150 6% 52%;
+    --accent: 153 82% 27%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 347 77% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 145 12% 91%;
+    --input: 145 12% 88%;
+    --ring: 153 82% 27%;
+    --radius: 1.5rem;
+  }
+
+  .dark {
+    --background: 155 24% 7%;
+    --foreground: 140 15% 95%;
+    --card: 155 22% 10.5%;
+    --card-foreground: 140 15% 95%;
+    --popover: 155 22% 12%;
+    --popover-foreground: 140 15% 95%;
+    --primary: 153 68% 42%;
+    --primary-foreground: 155 24% 7%;
+    --secondary: 155 14% 24%;
+    --secondary-foreground: 140 15% 95%;
+    --muted: 155 18% 15%;
+    --muted-foreground: 150 10% 62%;
+    --accent: 153 68% 42%;
+    --accent-foreground: 155 24% 7%;
+    --destructive: 347 77% 54%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 155 16% 18%;
+    --input: 155 16% 21%;
+    --ring: 153 68% 42%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    overflow-x: clip;
+    scroll-behavior: smooth;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes veloce-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes veloce-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-page-in {
+  animation: veloce-page-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-card-in {
+  animation: veloce-card-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stagger-1 {
+  animation-delay: 45ms;
+}
+.stagger-2 {
+  animation-delay: 90ms;
+}
+.stagger-3 {
+  animation-delay: 135ms;
+}
+.stagger-4 {
+  animation-delay: 180ms;
+}
+
+.hover-lift {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -8px rgba(12, 124, 73, 0.12), 0 4px 12px -4px rgba(16, 24, 40, 0.05);
+}
+
+.scroll-smooth-container {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-in,
+  .animate-card-in,
+  .hover-lift,
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(12, 124, 73, 0.22);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(12, 124, 73, 0.45);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Comprehensive Dark Mode adaptation for Quixotic pills, badges, selects & date pickers across all HR & Employee modules */
+.dark .bg-\[\#EBF5F0\],
+.dark .bg-\[\#EBF5F0\]\/70,
+.dark .bg-\[\#EBF5F0\]\/60 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+.dark .border-\[\#CBE4D6\] {
+  border-color: rgba(16, 185, 129, 0.28);
+}
+.dark .text-\[\#0C7C49\] {
+  color: #6ee7b7;
+}
+.dark .hover\:bg-\[\#EBF5F0\]:hover,
+.dark .hover\:bg-\[\#EBF5F0\]\/60:hover {
+  background-color: rgba(16, 185, 129, 0.18);
+}
+.dark .hover\:bg-\[\#dceee5\]:hover {
+  background-color: rgba(16, 185, 129, 0.24);
+}
+.dark .hover\:text-\[\#0C7C49\]:hover {
+  color: #6ee7b7;
+}
+
+.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+.dark .text-amber-700 {
+  color: #fcd34d;
+}
+.dark .border-amber-200,
+.dark .border-amber-200\/80 {
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+.dark .bg-emerald-50,
+.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.16);
+}
+.dark .text-emerald-700,
+.dark .text-emerald-800 {
+  color: #6ee7b7;
+}
+.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.dark .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+.dark .text-rose-700 {
+  color: #fda4af;
+}
+
+.dark .bg-sky-50 {
+  background-color: rgba(14, 165, 233, 0.14);
+}
+.dark .text-sky-700 {
+  color: #7dd3fc;
+}
+
+.dark .bg-slate-100 {
+  background-color: rgba(148, 163, 184, 0.14);
+}
+.dark .text-slate-700,
+.dark .text-slate-600 {
+  color: #cbd5e1;
+}
+.dark .border-slate-200 {
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+/* Recharts Dark Mode Tooltips & Gridlines */
+.dark .recharts-default-tooltip {
+  background-color: hsl(var(--popover)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55) !important;
+}
+.dark .recharts-tooltip-label {
+  color: hsl(var(--foreground)) !important;
+  font-weight: 600;
+}
+.dark .recharts-tooltip-item {
+  color: #6ee7b7 !important;
+}
+.dark .recharts-cartesian-grid-horizontal line {
+  stroke: rgba(255, 255, 255, 0.08) !important;
+}
