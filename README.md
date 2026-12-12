@@ -62,3 +62,5 @@ npm test
 1. **PostgreSQL (Supabase)**: Create a Supabase project, copy the Transaction/Session Pooler `DATABASE_URL` into Render environment variables, and run `npx prisma migrate deploy && npm run db:seed`.
 2. **Backend (Render)**: Deploy `hrms/backend` using `hrms/backend/render.yaml` (`npm install && npx prisma generate` build, `npx prisma migrate deploy && npm start` start). Set `CORS_ORIGIN` to your Vercel URL.
 3. **Frontend (Vercel)**: Deploy `hrms/frontend` with `VITE_API_URL=https://your-render-api.onrender.com/api/v1`. `vercel.json` handles SPA routing rewrites.
+=======
+# GeoHR
