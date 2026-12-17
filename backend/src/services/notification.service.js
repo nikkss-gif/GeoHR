@@ -52,18 +52,38 @@ export async function broadcastAnnouncement({ title, message, link = null }) {
   });
 }
 
+const INVENTORY_NOTIFICATION_FILTER = {
+  AND: [
+    {
+      NOT: {
+        type: {
+          in: ['LEAVE', 'PAYROLL', 'ATTENDANCE', 'DOCUMENT'],
+        },
+      },
+    },
+    { NOT: { title: { contains: 'Leave', mode: 'insensitive' } } },
+    { NOT: { title: { contains: 'Payroll', mode: 'insensitive' } } },
+    { NOT: { title: { contains: 'Attendance', mode: 'insensitive' } } },
+  ],
+};
+
 export async function listUserNotifications(userId, { unreadOnly = false, limit = 30 } = {}) {
+  const baseWhere = {
+    userId,
+    ...INVENTORY_NOTIFICATION_FILTER,
+  };
+
   const [items, unreadCount] = await Promise.all([
     prisma.notification.findMany({
       where: {
-        userId,
+        ...baseWhere,
         ...(unreadOnly ? { isRead: false } : {}),
       },
       orderBy: { createdAt: 'desc' },
       take: limit,
     }),
     prisma.notification.count({
-      where: { userId, isRead: false },
+      where: { ...baseWhere, isRead: false },
     }),
   ]);
 
@@ -81,7 +101,7 @@ export async function markNotificationRead(userId, id) {
 
 export async function markAllNotificationsRead(userId) {
   return prisma.notification.updateMany({
-    where: { userId, isRead: false },
+    where: { userId, isRead: false, ...INVENTORY_NOTIFICATION_FILTER },
     data: { isRead: true },
   });
 }

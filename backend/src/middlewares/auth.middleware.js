@@ -67,3 +67,18 @@ export const authorize = (...roles) => {
     next();
   };
 };
+
+export const authorizeSystemRoles = (...allowedSystemRoles) => {
+  return (req, res, next) => {
+    if (!req.user) {
+      return next(new ApiError(401, 'Authentication required.'));
+    }
+    if (req.user.role === 'ADMIN' || ['SUPER_ADMIN', 'COMPANY_ADMIN'].includes(req.user.systemRole)) {
+      return next();
+    }
+    if (allowedSystemRoles.includes(req.user.systemRole)) {
+      return next();
+    }
+    return next(new ApiError(403, 'Insufficient role permissions for this inventory operation.'));
+  };
+};

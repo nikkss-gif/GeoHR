@@ -68,24 +68,24 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <div className="space-y-6">
-        <div className="flex items-center gap-2.5 mb-1">
+        <div className="flex flex-col items-center text-center gap-2 mb-1">
           <img
             src="/geoplanet-logo.png"
             alt="GeoPlanet Solution Logo"
-            className="h-10 w-10 rounded-full object-contain bg-white p-0.5 border border-border/70 shadow-subtle"
+            className="h-12 w-12 rounded-full object-contain bg-white p-0.5 border border-border/70 shadow-subtle"
           />
           <div>
-            <span className="text-base font-semibold tracking-tight text-foreground block leading-tight">GeoHR</span>
+            <span className="text-base font-semibold tracking-tight text-foreground block leading-tight">GeoPlanet Inventory</span>
             <span className="text-[11px] text-muted-foreground">GeoPlanet Solution Pvt. Ltd.</span>
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1.5 text-center">
           <h2 className="text-2xl font-semibold tracking-tight text-foreground">
             Welcome Back, <span className="font-normal text-muted-foreground">Sign in</span>
           </h2>
           <p className="text-sm text-muted-foreground">
-            Access your HR operations console or employee self-service portal.
+            Office Inventory Management
           </p>
         </div>
 
@@ -102,7 +102,7 @@ export function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="email">
-              Work Email <span className="text-rose-500">*</span>
+              Email <span className="text-rose-500">*</span>
             </Label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -178,41 +178,6 @@ export function LoginPage() {
             )}
           </Button>
         </form>
-
-        <Card className="p-4 bg-muted/40 space-y-2.5 border-dashed">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Quick Demo Access
-            </p>
-            <span className="text-[10px] text-muted-foreground">Click to autofill</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="justify-start text-xs h-auto py-2 px-3 bg-card"
-              onClick={() => fillDemo('ADMIN')}
-            >
-              <div className="text-left min-w-0">
-                <p className="font-semibold text-foreground">HR / Admin</p>
-                <p className="text-[11px] text-muted-foreground truncate">admin@velocehr.com</p>
-              </div>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="justify-start text-xs h-auto py-2 px-3 bg-card"
-              onClick={() => fillDemo('EMPLOYEE')}
-            >
-              <div className="text-left min-w-0">
-                <p className="font-semibold text-foreground">Employee</p>
-                <p className="text-[11px] text-muted-foreground truncate">employee@velocehr.com</p>
-              </div>
-            </Button>
-          </div>
-        </Card>
       </div>
     </AuthLayout>
   );

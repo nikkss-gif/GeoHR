@@ -31,7 +31,7 @@ export function ForgotPasswordPage() {
         <div className="space-y-1.5">
           <h2 className="text-2xl font-semibold tracking-tight text-foreground">Reset workspace password</h2>
           <p className="text-sm text-muted-foreground">
-            Enter your work email to check recovery options for your GeoHR account.
+            Enter your work email to check recovery options for your GeoPlanet Inventory account.
           </p>
         </div>
 
@@ -53,7 +53,7 @@ export function ForgotPasswordPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="reset-email">Work Email</Label>
+              <Label htmlFor="reset-email">Email</Label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -73,7 +73,7 @@ export function ForgotPasswordPage() {
             <div className="flex items-start gap-2 rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
               <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-blue-600" />
               <span>
-                Signed-in users can update their password anytime via Profile &rarr; Change Password.
+                You can also change your password anytime in Settings.
               </span>
             </div>
           </form>

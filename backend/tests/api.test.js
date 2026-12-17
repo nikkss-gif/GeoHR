@@ -293,4 +293,182 @@ describe('VeloceHR Enterprise API Integration & RBAC Tests', () => {
       .set('X-Company-Id', geoplanet.id);
     expect(jobsRes.status).toBe(200);
   });
+
+  it('GeoPlanet Inventory: Full Item, Request, Issue, Custody, Return, PO, GRN, Ledger & RBAC Workflow', async () => {
+    // 1. RBAC: Employee cannot access admin inventory dashboard, stock-in, or procurement
+    const empDashBlocked = await request(app)
+      .get('/api/v1/inventory/dashboard')
+      .set('Authorization', `Bearer ${employeeToken}`);
+    expect(empDashBlocked.status).toBe(403);
+
+    const empStockBlocked = await request(app)
+      .post('/api/v1/inventory/stock/in')
+      .set('Authorization', `Bearer ${employeeToken}`)
+      .send({});
+    expect(empStockBlocked.status).toBe(403);
+
+    // 2. Get Store Location, Suppliers, Employee ID
+    const [locsRes, supsRes, meRes] = await Promise.all([
+      request(app).get('/api/v1/inventory/locations').set('Authorization', `Bearer ${adminToken}`),
+      request(app).get('/api/v1/inventory/suppliers').set('Authorization', `Bearer ${adminToken}`),
+      request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${employeeToken}`),
+    ]);
+    expect(locsRes.status).toBe(200);
+    const mainStore = locsRes.body.data[0];
+    const supplier = supsRes.body.data[0];
+    const empId = meRes.body.data.employee.id;
+
+    // 3. Admin creates Consumable & Returnable items with opening stock
+    const suffix = Date.now();
+    const consRes = await request(app)
+      .post('/api/v1/inventory/items')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        sku: `TEST-CON-${suffix}`,
+        name: 'Test Printer Ink',
+        itemType: 'CONSUMABLE',
+        purchasePrice: 500,
+        defaultLocationId: mainStore.id,
+        openingStock: 10,
+      });
+    expect(consRes.status).toBe(201);
+    const consItem = consRes.body.data;
+
+    const retRes = await request(app)
+      .post('/api/v1/inventory/items')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        sku: `TEST-RET-${suffix}`,
+        name: 'Test Laser Rangefinder',
+        itemType: 'RETURNABLE',
+        purchasePrice: 5000,
+        defaultLocationId: mainStore.id,
+        openingStock: 5,
+      });
+    expect(retRes.status).toBe(201);
+    const retItem = retRes.body.data;
+
+    // 4. Employee submits Material Request
+    const reqRes = await request(app)
+      .post('/api/v1/inventory/requests')
+      .set('Authorization', `Bearer ${employeeToken}`)
+      .send({
+        purpose: 'Field Survey Deployment',
+        items: [
+          { itemId: consItem.id, requestedQty: 2 },
+          { itemId: retItem.id, requestedQty: 2 },
+        ],
+      });
+    expect(reqRes.status).toBe(201);
+    const matReq = reqRes.body.data;
+
+    // 5. Manager approves request (must NOT deduct stock yet)
+    const appRes = await request(app)
+      .patch(`/api/v1/inventory/requests/${matReq.id}/review`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'APPROVED', reviewComment: 'Approved for field survey' });
+    expect(appRes.status).toBe(200);
+
+    // 6. Storekeeper issues materials (Consumable deducts, Returnable moves to custody)
+    const due = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+    const issRes = await request(app)
+      .post('/api/v1/inventory/issues')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        requestId: matReq.id,
+        employeeId: empId,
+        locationId: mainStore.id,
+        expectedReturnDate: due,
+        lines: [
+          { itemId: consItem.id, issuedQty: 2 },
+          { itemId: retItem.id, issuedQty: 2 },
+        ],
+      });
+    expect(issRes.status).toBe(201);
+    const retLine = issRes.body.data.lines.find((l) => l.itemId === retItem.id);
+
+    // 7. Employee sees issued item in their material profile
+    const profRes = await request(app)
+      .get('/api/v1/inventory/employees/me/material-profile')
+      .set('Authorization', `Bearer ${employeeToken}`);
+    expect(profRes.status).toBe(200);
+    expect(profRes.body.data.returnableHeld.some((l) => l.itemId === retItem.id)).toBe(true);
+
+    // 8. Partial/Split Return: 1 accepted usable, 1 damaged (only accepted restores availableQty)
+    const returnRes = await request(app)
+      .post('/api/v1/inventory/returns')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        issueLineId: retLine.id,
+        locationId: mainStore.id,
+        returnQty: 2,
+        acceptedQty: 1,
+        damagedQty: 1,
+        missingQty: 0,
+        rejectedQty: 0,
+      });
+    expect(returnRes.status).toBe(201);
+
+    // Verify stock balances: Consumable=8, Returnable available=4 (5 - 2 + 1), damaged=1
+    const balRes = await request(app)
+      .get('/api/v1/inventory/stock/balances')
+      .set('Authorization', `Bearer ${adminToken}`);
+    const retBal = balRes.body.data.find((b) => b.itemId === retItem.id && b.locationId === mainStore.id);
+    expect(Number(retBal.availableQty)).toBe(4);
+    expect(Number(retBal.damagedQty)).toBe(1);
+
+    // 9. Purchase Order -> Goods Receipt (only acceptedQty adds stock)
+    const poRes = await request(app)
+      .post('/api/v1/inventory/procurement/orders')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        supplierId: supplier.id,
+        locationId: mainStore.id,
+        lines: [{ itemId: consItem.id, orderedQty: 5, unitPrice: 500, gstRate: 18 }],
+      });
+    expect(poRes.status).toBe(201);
+
+    const grnRes = await request(app)
+      .post('/api/v1/inventory/procurement/receipts')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        poId: poRes.body.data.id,
+        supplierId: supplier.id,
+        locationId: mainStore.id,
+        deliveredBy: 'Ramesh Courier',
+        purchasedByName: 'Ashok Sharma',
+        invoiceNumber: `INV-${suffix}`,
+        lines: [
+          {
+            poLineId: poRes.body.data.lines[0].id,
+            itemId: consItem.id,
+            orderedQty: 5,
+            receivedQty: 5,
+            acceptedQty: 4,
+            rejectedQty: 1,
+            unitPrice: 500,
+            gstRate: 18,
+          },
+        ],
+      });
+    expect(grnRes.status).toBe(201);
+
+    // Verify Consumable availableQty is 8 + 4 = 12 (rejected 1 NOT added)
+    const balAfterGrn = await request(app)
+      .get('/api/v1/inventory/stock/balances')
+      .set('Authorization', `Bearer ${adminToken}`);
+    const consBal = balAfterGrn.body.data.find((b) => b.itemId === consItem.id && b.locationId === mainStore.id);
+    expect(Number(consBal.availableQty)).toBe(12);
+
+    // 10. Dashboard, Ledger, Expenditure & Reports
+    const [dashRes, expRes, repRes] = await Promise.all([
+      request(app).get('/api/v1/inventory/dashboard').set('Authorization', `Bearer ${adminToken}`),
+      request(app).get('/api/v1/inventory/procurement/expenditure').set('Authorization', `Bearer ${adminToken}`),
+      request(app).get('/api/v1/inventory/reports?type=stock_ledger').set('Authorization', `Bearer ${adminToken}`),
+    ]);
+    expect(dashRes.status).toBe(200);
+    expect(expRes.status).toBe(200);
+    expect(repRes.status).toBe(200);
+    expect(repRes.body.data.length).toBeGreaterThan(0);
+  });
 });

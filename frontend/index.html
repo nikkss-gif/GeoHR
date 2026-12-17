@@ -4,7 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/geoplanet-logo.png" />
-    <title>GeoHR — GeoPlanet Solution Pvt. Ltd.</title>
+    <title>GeoPlanet Inventory — Internal Material & Procurement System</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('velocehr_theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

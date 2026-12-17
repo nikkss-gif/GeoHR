@@ -2,8 +2,8 @@ import React from 'react';
 import { cn } from '@/utils/cn';
 
 const Table = React.forwardRef(({ className, ...props }, ref) => (
-  <div className="relative w-full max-h-[65vh] overflow-auto overscroll-contain scroll-smooth-container">
-    <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
+  <div className="relative w-full max-h-[65vh] overflow-x-auto overflow-y-auto overscroll-contain scroll-smooth-container">
+    <table ref={ref} className={cn('w-full min-w-[640px] caption-bottom text-sm', className)} {...props} />
   </div>
 ));
 Table.displayName = 'Table';

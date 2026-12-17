@@ -137,6 +137,75 @@ export const orgApi = {
     apiClient.patch(`/org/recruitment/candidates/${id}`, payload).then((r) => r.data.data),
 };
 
+export const inventoryApi = {
+  dashboard: (params) => apiClient.get('/inventory/dashboard', { params }).then((r) => r.data.data),
+  // Masters
+  listCategories: () => apiClient.get('/inventory/categories').then((r) => r.data.data),
+  createCategory: (payload) => apiClient.post('/inventory/categories', payload).then((r) => r.data.data),
+  updateCategory: (id, payload) => apiClient.put(`/inventory/categories/${id}`, payload).then((r) => r.data.data),
+  deleteCategory: (id) => apiClient.delete(`/inventory/categories/${id}`).then((r) => r.data),
+  listUnits: () => apiClient.get('/inventory/units').then((r) => r.data.data),
+  createUnit: (payload) => apiClient.post('/inventory/units', payload).then((r) => r.data.data),
+  listLocations: () => apiClient.get('/inventory/locations').then((r) => r.data.data),
+  createLocation: (payload) => apiClient.post('/inventory/locations', payload).then((r) => r.data.data),
+  updateLocation: (id, payload) => apiClient.put(`/inventory/locations/${id}`, payload).then((r) => r.data.data),
+  listSuppliers: () => apiClient.get('/inventory/suppliers').then((r) => r.data.data),
+  createSupplier: (payload) => apiClient.post('/inventory/suppliers', payload).then((r) => r.data.data),
+  updateSupplier: (id, payload) => apiClient.put(`/inventory/suppliers/${id}`, payload).then((r) => r.data.data),
+  listItems: (params) => apiClient.get('/inventory/items', { params }).then((r) => r.data.data),
+  createItem: (payload) => apiClient.post('/inventory/items', payload).then((r) => r.data.data),
+  updateItem: (id, payload) => apiClient.put(`/inventory/items/${id}`, payload).then((r) => r.data.data),
+  deleteItem: (id) => apiClient.delete(`/inventory/items/${id}`).then((r) => r.data),
+  // Stock
+  getStockBalances: (params) => apiClient.get('/inventory/stock/balances', { params }).then((r) => r.data.data),
+  getStockLedger: (params) => apiClient.get('/inventory/stock/ledger', { params }).then((r) => r.data.data),
+  recordStockIn: (payload) => apiClient.post('/inventory/stock/in', payload).then((r) => r.data.data),
+  adjustStock: (payload) => apiClient.post('/inventory/stock/adjust', payload).then((r) => r.data.data),
+  transferStock: (payload) => apiClient.post('/inventory/stock/transfer', payload).then((r) => r.data.data),
+  listStockCounts: () => apiClient.get('/inventory/stock/counts').then((r) => r.data.data),
+  recordPhysicalCount: (payload) => apiClient.post('/inventory/stock/counts', payload).then((r) => r.data.data),
+  listStockAdjustments: () => apiClient.get('/inventory/stock/adjustments').then((r) => r.data.data),
+  listStockTransfers: () => apiClient.get('/inventory/stock/transfers').then((r) => r.data.data),
+  // Requests, Issues, Returns, Handovers, Custody, Clearance
+  listRequests: (params) => apiClient.get('/inventory/requests', { params }).then((r) => r.data.data),
+  createRequest: (payload) => apiClient.post('/inventory/requests', payload).then((r) => r.data.data),
+  reviewRequest: (id, payload) => apiClient.patch(`/inventory/requests/${id}/review`, payload).then((r) => r.data.data),
+  listIssues: (params) => apiClient.get('/inventory/issues', { params }).then((r) => r.data.data),
+  issueMaterial: (payload) => apiClient.post('/inventory/issues', payload).then((r) => r.data.data),
+  acknowledgeIssue: (id) => apiClient.patch(`/inventory/issues/${id}/acknowledge`).then((r) => r.data.data),
+  listReturns: (params) => apiClient.get('/inventory/returns', { params }).then((r) => r.data.data),
+  processReturn: (payload) => apiClient.post('/inventory/returns', payload).then((r) => r.data.data),
+  listHandovers: () => apiClient.get('/inventory/handovers').then((r) => r.data.data),
+  handoverMaterial: (payload) => apiClient.post('/inventory/handovers', payload).then((r) => r.data.data),
+  myMaterialProfile: () => apiClient.get('/inventory/employees/me/material-profile').then((r) => r.data.data),
+  employeeMaterialProfile: (employeeId) =>
+    apiClient.get(`/inventory/employees/${employeeId}/material-profile`).then((r) => r.data.data),
+  listClearances: () => apiClient.get('/inventory/clearances').then((r) => r.data.data),
+  verifyClearance: (employeeId, payload) =>
+    apiClient.post(`/inventory/clearances/${employeeId}/verify`, payload).then((r) => r.data.data),
+  // Procurement
+  listRequisitions: () => apiClient.get('/inventory/procurement/requisitions').then((r) => r.data.data),
+  createRequisition: (payload) => apiClient.post('/inventory/procurement/requisitions', payload).then((r) => r.data.data),
+  reviewRequisition: (id, status) =>
+    apiClient.patch(`/inventory/procurement/requisitions/${id}/review`, { status }).then((r) => r.data.data),
+  listPurchaseOrders: (params) => apiClient.get('/inventory/procurement/orders', { params }).then((r) => r.data.data),
+  createPurchaseOrder: (payload) => apiClient.post('/inventory/procurement/orders', payload).then((r) => r.data.data),
+  listGoodsReceipts: () => apiClient.get('/inventory/procurement/receipts').then((r) => r.data.data),
+  createGoodsReceipt: (payload) => apiClient.post('/inventory/procurement/receipts', payload).then((r) => r.data.data),
+  updateReceiptPayment: (id, payload) =>
+    apiClient.patch(`/inventory/procurement/receipts/${id}/payment`, payload).then((r) => r.data.data),
+  listMaintenance: (params) => apiClient.get('/inventory/maintenance', { params }).then((r) => r.data.data),
+  createMaintenance: (payload) => apiClient.post('/inventory/maintenance', payload).then((r) => r.data.data),
+  updateMaintenance: (id, payload) => apiClient.patch(`/inventory/maintenance/${id}`, payload).then((r) => r.data.data),
+  listPurchaseReturns: () => apiClient.get('/inventory/procurement/returns').then((r) => r.data.data),
+  createPurchaseReturn: (payload) => apiClient.post('/inventory/procurement/returns', payload).then((r) => r.data.data),
+  getExpenditure: () => apiClient.get('/inventory/procurement/expenditure').then((r) => r.data.data),
+  // Reports
+  getReport: (params) => apiClient.get('/inventory/reports', { params }).then((r) => r.data.data),
+  exportReportCsv: (params) =>
+    apiClient.get('/inventory/reports/export', { params, responseType: 'blob' }).then((r) => r.data),
+};
+
 export function triggerBlobDownload(blob, filename) {
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement('a');

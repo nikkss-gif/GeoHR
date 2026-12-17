@@ -40,7 +40,7 @@ export function DataTableToolbar({
           ) : null}
           {filters ? <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">{filters}</div> : null}
         </div>
-        {rightActions ? <div className="flex items-center gap-2 shrink-0">{rightActions}</div> : null}
+        {rightActions ? <div className="flex flex-wrap items-center gap-2 shrink-0">{rightActions}</div> : null}
       </div>
 
       {activeChips.length > 0 ? (

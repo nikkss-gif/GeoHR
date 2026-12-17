@@ -288,9 +288,11 @@ export function MyProfilePage() {
               <div className="space-y-1.5">
                 <Label>Phone Number</Label>
                 <Input
+                  type="tel"
+                  maxLength={14}
                   value={form.emergencyContactPhone}
-                  onChange={(e) => setForm({ ...form, emergencyContactPhone: e.target.value })}
-                  placeholder="+1 (555) 000-0000"
+                  onChange={(e) => { const digits = e.target.value.replace(/^\+?91-?/, '').replace(/\D/g, '').slice(0, 10); setForm({ ...form, emergencyContactPhone: digits ? `+91-${digits}` : '' }); }}
+                  placeholder="+91-9876543210"
                 />
               </div>
               <div className="space-y-1.5">
@@ -317,9 +319,11 @@ export function MyProfilePage() {
             <div className="space-y-1.5">
               <Label>Phone Number</Label>
               <Input
+                type="tel"
+                maxLength={14}
                 value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+1 (415) 555-0100"
+                onChange={(e) => { const digits = e.target.value.replace(/^\+?91-?/, '').replace(/\D/g, '').slice(0, 10); setForm({ ...form, phone: digits ? `+91-${digits}` : '' }); }}
+                placeholder="+91-9876543210"
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">

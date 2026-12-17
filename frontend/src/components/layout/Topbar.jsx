@@ -38,18 +38,18 @@ import { useToast } from '@/contexts/ToastContext';
 
 const ADMIN_TOP_PILLS = [
   { label: 'Dashboard', path: '/admin/dashboard' },
-  { label: 'Employees', path: '/admin/employees' },
-  { label: 'Attendance', path: '/admin/attendance' },
-  { label: 'Leaves', path: '/admin/leaves' },
-  { label: 'Payroll', path: '/admin/payroll' },
+  { label: 'Inventory', path: '/admin/items' },
+  { label: 'Allocations', path: '/admin/allocations' },
+  { label: 'Returns', path: '/admin/returns' },
+  { label: 'Purchases', path: '/admin/purchases' },
+  { label: 'Stock', path: '/admin/stock' },
 ];
 
 const EMPLOYEE_TOP_PILLS = [
   { label: 'Dashboard', path: '/portal/dashboard' },
-  { label: 'Attendance', path: '/portal/attendance' },
-  { label: 'Leaves', path: '/portal/leaves' },
-  { label: 'Payroll', path: '/portal/payroll' },
-  { label: 'Documents', path: '/portal/documents' },
+  { label: 'Catalogue', path: '/portal/catalogue' },
+  { label: 'My Requests', path: '/portal/requests' },
+  { label: 'My Custody', path: '/portal/issued' },
 ];
 
 export function Topbar({ onOpenMobileMenu }) {
@@ -103,8 +103,32 @@ export function Topbar({ onOpenMobileMenu }) {
     return () => clearTimeout(timer);
   }, [searchQuery, isAdmin]);
 
-  const moduleMatches = searchQuery.trim()
-    ? navItems.filter((item) => item.label.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+  const QUICK_SUGGESTIONS = isAdmin
+    ? [
+        { label: 'Low Stock Alerts', path: '/admin/stock', keywords: 'low stock alert threshold' },
+        { label: 'Office Inventory & Items', path: '/admin/items', keywords: 'items catalogue sku units' },
+        { label: 'Categories', path: '/admin/categories', keywords: 'category groups' },
+        { label: 'Asset Allocations & Issue', path: '/admin/allocations', keywords: 'assign issue allocate' },
+        { label: 'Employee Inventory', path: '/admin/employees', keywords: 'employee custody staff' },
+        { label: 'Maintenance & Repairs', path: '/admin/maintenance', keywords: 'repair damage service' },
+        { label: 'Purchases & GRN', path: '/admin/purchases', keywords: 'buy invoice grn' },
+        { label: 'Expenditure', path: '/admin/expenditure', keywords: 'cost spend budget' },
+        { label: 'Reports & Export', path: '/admin/reports', keywords: 'csv report export' },
+        { label: 'Notifications', path: '/admin/notifications', keywords: 'alerts updates' },
+        { label: 'Settings', path: '/admin/settings', keywords: 'company password preferences' },
+      ]
+    : [];
+
+  const qLower = searchQuery.trim().toLowerCase();
+  const moduleMatches = qLower
+    ? [
+        ...navItems.filter((item) => item.label.toLowerCase().includes(qLower)),
+        ...QUICK_SUGGESTIONS.filter(
+          (s) =>
+            (s.label.toLowerCase().includes(qLower) || s.keywords.includes(qLower)) &&
+            !navItems.some((n) => n.path === s.path && n.label.toLowerCase().includes(qLower))
+        ),
+      ].slice(0, 6)
     : [];
 
   const handleMarkAllRead = async () => {
@@ -128,7 +152,10 @@ export function Topbar({ onOpenMobileMenu }) {
       }
     }
     setNotifOpen(false);
-    if (notif.link) navigate(notif.link);
+    if (notif.link) {
+      const target = notif.link === '/admin/requests' ? '/admin/allocations' : notif.link;
+      navigate(target);
+    }
   };
 
   const handleLogout = async () => {
@@ -141,15 +168,15 @@ export function Topbar({ onOpenMobileMenu }) {
     : user?.email || 'User';
 
   return (
-    <div className="px-4 sm:px-6 pt-3 pb-1 shrink-0 z-30">
-      <header className="mx-auto max-w-[1440px] flex h-[60px] items-center justify-between gap-3 rounded-full border border-border/80 bg-card px-3.5 sm:px-5 shadow-card">
+    <div className="px-2.5 sm:px-6 pt-3 pb-1 shrink-0 z-30">
+      <header className="mx-auto max-w-[1440px] flex h-[56px] sm:h-[60px] items-center justify-between gap-1.5 sm:gap-3 rounded-full border border-border/80 bg-card px-2.5 sm:px-5 shadow-card">
         {/* Left: Brand + Mobile Menu */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="lg:hidden h-9 w-9 bg-muted/70"
+            className="lg:hidden h-8 w-8 sm:h-9 sm:w-9 shrink-0 bg-muted/70"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
           >
@@ -158,14 +185,14 @@ export function Topbar({ onOpenMobileMenu }) {
 
           <NavLink
             to={isAdmin ? '/admin/dashboard' : '/portal/dashboard'}
-            className="flex items-center gap-2.5"
+            className="flex items-center gap-2 min-w-0"
           >
             <img
               src="/geoplanet-logo.png"
               alt="GeoPlanet Solution Logo"
-              className="h-8 w-8 rounded-full object-contain bg-white p-0.5 border border-border/70 shadow-subtle"
+              className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 rounded-full object-contain bg-white p-0.5 border border-border/70 shadow-subtle"
             />
-            <span className="text-base font-semibold tracking-tight text-foreground">GeoHR</span>
+            <span className="text-[13px] sm:text-base font-semibold tracking-tight text-foreground truncate">GeoPlanet Inventory</span>
           </NavLink>
 
           <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#CBE4D6] bg-[#EBF5F0] px-3 py-1 text-xs font-semibold text-[#0C7C49]">
@@ -207,11 +234,11 @@ export function Topbar({ onOpenMobileMenu }) {
                   <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                   <Input
                     autoFocus
-                    type="search"
+                    type="text"
                     value={searchQuery}
                     onBlur={() => setTimeout(() => { setSearchExpanded(false); setSearchQuery(''); }, 200)}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={isAdmin ? 'Search employees...' : 'Jump to page...'}
+                    placeholder={isAdmin ? 'Search anything...' : 'Jump to page...'}
                     className="h-9 pl-8 pr-8 text-xs bg-muted/60"
                   />
                   <button
@@ -261,7 +288,7 @@ export function Topbar({ onOpenMobileMenu }) {
                 type="button"
                 variant="secondary"
                 size="icon"
-                className="h-9 w-9 bg-background hover:bg-[#EBF5F0] hover:text-[#0C7C49]"
+                className="h-8 w-8 sm:h-9 sm:w-9 bg-background hover:bg-[#EBF5F0] hover:text-[#0C7C49]"
                 onClick={() => setSearchExpanded(true)}
                 aria-label="Search"
               >
@@ -275,7 +302,7 @@ export function Topbar({ onOpenMobileMenu }) {
             type="button"
             variant="secondary"
             size="icon"
-            className="h-9 w-9 bg-background hover:bg-[#EBF5F0] hover:text-[#0C7C49]"
+            className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 bg-background hover:bg-[#EBF5F0] hover:text-[#0C7C49]"
             onClick={toggleTheme}
             aria-label="Toggle theme"
           >
@@ -289,7 +316,7 @@ export function Topbar({ onOpenMobileMenu }) {
                 type="button"
                 variant="secondary"
                 size="icon"
-                className="relative h-9 w-9 bg-background hover:bg-[#EBF5F0] hover:text-[#0C7C49]"
+                className="relative h-8 w-8 sm:h-9 sm:w-9 shrink-0 bg-background hover:bg-[#EBF5F0] hover:text-[#0C7C49]"
                 aria-label="Notifications"
               >
                 <Bell className="h-4 w-4" />
@@ -298,24 +325,26 @@ export function Topbar({ onOpenMobileMenu }) {
                 ) : null}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-80 sm:w-96">
+            <PopoverContent className="w-[calc(100vw-2rem)] sm:w-96">
               <div className="flex items-center justify-between border-b border-border px-4 py-3">
                 <div>
                   <p className="text-sm font-semibold text-foreground">Notifications</p>
-                  <p className="text-[11px] text-muted-foreground">{unreadCount} unread updates</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {unreadCount > 0 ? `${unreadCount} unread` : 'No unread notifications'}
+                  </p>
                 </div>
                 {unreadCount > 0 ? (
                   <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-[#0C7C49]" onClick={handleMarkAllRead}>
                     <CheckCheck className="h-3.5 w-3.5" />
-                    Mark all read
+                    Mark all as read
                   </Button>
                 ) : null}
               </div>
-              <div className="max-h-80 overflow-y-auto divide-y divide-border">
+              <div className="divide-y divide-border">
                 {notifications.length === 0 ? (
-                  <p className="px-4 py-8 text-center text-xs text-muted-foreground">You are all caught up.</p>
+                  <p className="px-4 py-8 text-center text-xs text-muted-foreground">No notifications yet.</p>
                 ) : (
-                  notifications.slice(0, 8).map((n) => (
+                  notifications.slice(0, 4).map((n) => (
                     <button
                       key={n.id}
                       type="button"
@@ -346,7 +375,7 @@ export function Topbar({ onOpenMobileMenu }) {
                     navigate(isAdmin ? '/admin/notifications' : '/portal/notifications');
                   }}
                 >
-                  View all notifications
+                  View all
                 </Button>
               </div>
             </PopoverContent>

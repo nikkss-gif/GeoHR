@@ -65,7 +65,14 @@ export function NotificationsPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((n) => {
-      if (typeFilter && n.type !== typeFilter) return false;
+      if (typeFilter) {
+        const text = `${n.title || ''} ${n.message || ''} ${n.type || ''}`.toLowerCase();
+        if (typeFilter === 'REQUEST' && !text.includes('request') && !text.includes('req-')) return false;
+        if (typeFilter === 'ALLOCATION' && !text.includes('allocat') && !text.includes('issued') && !text.includes('iss-')) return false;
+        if (typeFilter === 'RETURN' && !text.includes('return')) return false;
+        if (typeFilter === 'STOCK' && !text.includes('stock')) return false;
+        if (typeFilter === 'PURCHASE' && !text.includes('purchase') && !text.includes('po-') && !text.includes('grn-')) return false;
+      }
       if (q && !n.title.toLowerCase().includes(q) && !n.message.toLowerCase().includes(q)) {
         return false;
       }
@@ -117,15 +124,9 @@ export function NotificationsPage() {
       <PageHeader
         eyebrow="Inbox"
         title="Notifications"
-        description="Leave approval updates, payroll releases, attendance alerts, and HR announcements."
+        description="Inventory requests, allocations, returns, and stock alerts."
         actions={
           <>
-            {isAdmin ? (
-              <Button size="sm" onClick={() => setAnnounceOpen(true)}>
-                <Megaphone className="h-3.5 w-3.5" />
-                Broadcast Announcement
-              </Button>
-            ) : null}
             <Button
               size="sm"
               variant={unreadOnly ? 'default' : 'outline'}
@@ -150,19 +151,18 @@ export function NotificationsPage() {
           searchPlaceholder="Search notifications..."
           activeChips={
             typeFilter
-              ? [{ key: 'type', label: 'Category', value: typeFilter, onRemove: () => setTypeFilter('') }]
+              ? [{ key: 'type', label: 'Filter', value: typeFilter, onRemove: () => setTypeFilter('') }]
               : []
           }
           onClearAll={() => { setSearch(''); setTypeFilter(''); setUnreadOnly(false); }}
           filters={
-            <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="w-full sm:w-40">
-              <option value="">All Categories</option>
-              <option value="LEAVE">Leave</option>
-              <option value="PAYROLL">Payroll</option>
-              <option value="ATTENDANCE">Attendance</option>
-              <option value="DOCUMENT">Document</option>
-              <option value="ANNOUNCEMENT">Announcement</option>
-              <option value="SYSTEM">System</option>
+            <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="w-full sm:w-44">
+              <option value="">All Notifications</option>
+              <option value="REQUEST">Material Requests</option>
+              <option value="ALLOCATION">Allocations</option>
+              <option value="RETURN">Returns</option>
+              <option value="STOCK">Stock Alerts</option>
+              <option value="PURCHASE">Purchases</option>
             </Select>
           }
         />

@@ -1,0 +1,134 @@
+import React, { useEffect, useState } from 'react';
+import { IndianRupee, Search } from 'lucide-react';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { inventoryApi } from '@/api/services';
+import { useCompany } from '@/contexts/CompanyContext';
+import { useToast } from '@/contexts/ToastContext';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { formatCurrency, formatDate } from '@/utils/formatters';
+
+export function ExpenditurePage() {
+  const { currency } = useCompany();
+  const { toast } = useToast();
+  const [data, setData] = useState(null);
+  const [search, setSearch] = useState('');
+  const [supplierFilter, setSupplierFilter] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+
+  useEffect(() => {
+    inventoryApi.getExpenditure().then(setData).catch((err) => toast({ title: 'Error', description: err.message, variant: 'error' }));
+  }, []);
+
+  if (!data) return null;
+
+  const supplierOptions = Array.from(new Set((data.recentReceipts || []).map((g) => g.supplier?.name).filter(Boolean)));
+  const filteredReceipts = (data.recentReceipts || []).filter((g) => {
+    const q = search.trim().toLowerCase();
+    const matchesQ = !q ||
+      (g.grnNo || '').toLowerCase().includes(q) ||
+      (g.invoiceNumber || '').toLowerCase().includes(q) ||
+      (g.supplier?.name || '').toLowerCase().includes(q);
+    const matchesSup = !supplierFilter || g.supplier?.name === supplierFilter;
+    const d = g.receiptDate ? new Date(g.receiptDate) : null;
+    const matchesFrom = !dateFrom || (d && d >= new Date(`${dateFrom}T00:00:00`));
+    const matchesTo = !dateTo || (d && d <= new Date(`${dateTo}T23:59:59`));
+    return matchesQ && matchesSup && matchesFrom && matchesTo;
+  });
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Expenses"
+        title="Purchase Expenses"
+        description="Track purchase spending in INR by supplier and category."
+      />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="p-5"><p className="text-xs text-muted-foreground">Today&apos;s Purchase</p><p className="mt-1 text-2xl font-bold tabular-nums">{formatCurrency(data.summary.todaySpend, currency)}</p></Card>
+        <Card className="p-5"><p className="text-xs text-muted-foreground">Monthly Expenditure</p><p className="mt-1 text-2xl font-bold tabular-nums text-[#0C7C49]">{formatCurrency(data.summary.monthSpend, currency)}</p></Card>
+        <Card className="p-5"><p className="text-xs text-muted-foreground">Yearly Expenditure</p><p className="mt-1 text-2xl font-bold tabular-nums">{formatCurrency(data.summary.yearSpend, currency)}</p></Card>
+        <Card className="p-5"><p className="text-xs text-muted-foreground">Total Accepted Value</p><p className="mt-1 text-2xl font-bold tabular-nums">{formatCurrency(data.summary.totalSpend, currency)}</p></Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card className="p-5">
+          <h3 className="text-sm font-semibold mb-3">Supplier-wise Spending</h3>
+          <div className="h-[240px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data.bySupplier}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E5E9E6" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip formatter={(v) => formatCurrency(v, currency)} cursor={{ fill: 'rgba(12, 124, 73, 0.08)' }} />
+                <Bar dataKey="amount" fill="#0C7C49" radius={[12, 12, 12, 12]} maxBarSize={36} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+
+        <Card className="p-5">
+          <h3 className="text-sm font-semibold mb-3">Category-wise Spending</h3>
+          <div className="h-[240px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data.byCategory}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E5E9E6" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip formatter={(v) => formatCurrency(v, currency)} cursor={{ fill: 'rgba(12, 124, 73, 0.08)' }} />
+                <Bar dataKey="amount" fill="#94B9A6" radius={[12, 12, 12, 12]} maxBarSize={36} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+      </div>
+
+      <Card className="p-5 overflow-x-auto space-y-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <h3 className="text-sm font-semibold">Recent Accepted Purchase Register</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-52">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search expenses..." className="pl-9" />
+            </div>
+            <Select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} className="w-full sm:w-44">
+              <option value="">All Suppliers</option>
+              {supplierOptions.map((s) => <option key={s} value={s}>{s}</option>)}
+            </Select>
+            <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-36" title="From Date" />
+            <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-36" title="To Date" />
+            {(search || supplierFilter || dateFrom || dateTo) && (
+              <Button size="sm" variant="outline" onClick={() => { setSearch(''); setSupplierFilter(''); setDateFrom(''); setDateTo(''); }}>Reset</Button>
+            )}
+          </div>
+        </div>
+        <table className="w-full text-left text-xs">
+          <thead className="bg-muted/40 text-muted-foreground">
+            <tr>
+              <th className="px-3 py-2">GRN #</th>
+              <th className="px-3 py-2">Date</th>
+              <th className="px-3 py-2">Supplier</th>
+              <th className="px-3 py-2">Invoice #</th>
+              <th className="px-3 py-2 text-right">Accepted Total</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/50">
+            {filteredReceipts.map((g) => (
+              <tr key={g.id}>
+                <td className="px-3 py-2 font-mono font-semibold text-[#0C7C49]">{g.grnNo}</td>
+                <td className="px-3 py-2">{formatDate(g.receiptDate)}</td>
+                <td className="px-3 py-2">{g.supplier?.name}</td>
+                <td className="px-3 py-2">{g.invoiceNumber || '—'}</td>
+                <td className="px-3 py-2 text-right font-semibold tabular-nums">{formatCurrency(g.totalAcceptedAmount, currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+    </div>
+  );
+}

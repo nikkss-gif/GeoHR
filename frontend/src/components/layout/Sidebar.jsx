@@ -2,23 +2,22 @@ import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
-  Users,
-  Building2,
-  Clock,
-  CalendarDays,
-  CreditCard,
-  FileText,
-  BarChart3,
   Settings,
   UserCircle,
   Bell,
   X,
-  CalendarHeart,
-  Activity,
   LogOut,
-  Network,
-  FolderKanban,
-  Briefcase,
+  Package,
+  Layers,
+  ClipboardList,
+  ArrowLeftRight,
+  ShoppingCart,
+  Truck,
+  BarChart3,
+  Tag,
+  Wrench,
+  RotateCcw,
+  Users,
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useAuth } from '@/contexts/AuthContext';
@@ -27,32 +26,27 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 
 export const ADMIN_NAV_GROUPS = [
   {
-    group: 'Core',
+    group: 'Inventory',
     items: [
       { label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
-      { label: 'Employees', path: '/admin/employees', icon: Users },
-      { label: 'Org Chart', path: '/admin/org-chart', icon: Network },
-      { label: 'Departments', path: '/admin/departments', icon: Building2 },
-      { label: 'Projects', path: '/admin/projects', icon: FolderKanban },
-      { label: 'Recruitment', path: '/admin/recruitment', icon: Briefcase },
+      { label: 'Inventory', path: '/admin/items', icon: Package },
+      { label: 'Categories', path: '/admin/categories', icon: Tag },
+      { label: 'Stock', path: '/admin/stock', icon: Layers },
     ],
   },
   {
     group: 'Operations',
     items: [
-      { label: 'Attendance', path: '/admin/attendance', icon: Clock },
-      { label: 'Leave Requests', path: '/admin/leaves', icon: CalendarDays },
-      { label: 'Payroll', path: '/admin/payroll', icon: CreditCard },
-      { label: 'Documents', path: '/admin/documents', icon: FileText },
-      { label: 'Reports & Analytics', path: '/admin/reports', icon: BarChart3 },
-      { label: 'Holidays', path: '/admin/holidays', icon: CalendarHeart },
-      { label: 'Activity Logs', path: '/admin/activity-logs', icon: Activity },
+      { label: 'Asset Allocation', path: '/admin/allocations', icon: ArrowLeftRight },
+      { label: 'Staff Inventory', path: '/admin/employees', icon: Users },
+      { label: 'Maintenance & Damage', path: '/admin/maintenance', icon: Wrench },
+      { label: 'Purchases', path: '/admin/purchases', icon: ShoppingCart },
     ],
   },
   {
     group: 'System',
     items: [
-      { label: 'Notifications', path: '/admin/notifications', icon: Bell },
+      { label: 'Reports & Analytics', path: '/admin/reports', icon: BarChart3 },
       { label: 'Settings', path: '/admin/settings', icon: Settings },
     ],
   },
@@ -62,18 +56,17 @@ export const EMPLOYEE_NAV_GROUPS = [
   {
     group: 'Workspace',
     items: [
-      { label: 'Dashboard', path: '/portal/dashboard', icon: LayoutDashboard },
-      { label: 'My Profile', path: '/portal/profile', icon: UserCircle },
-      { label: 'My Attendance', path: '/portal/attendance', icon: Clock },
-      { label: 'My Leaves', path: '/portal/leaves', icon: CalendarDays },
+      { label: 'My Dashboard', path: '/portal/dashboard', icon: LayoutDashboard },
+      { label: 'Browse Catalogue', path: '/portal/catalogue', icon: Package },
+      { label: 'My Requests', path: '/portal/requests', icon: ClipboardList },
+      { label: 'My Issued Items', path: '/portal/issued', icon: ArrowLeftRight },
     ],
   },
   {
     group: 'Records',
     items: [
-      { label: 'My Payroll', path: '/portal/payroll', icon: CreditCard },
-      { label: 'My Documents', path: '/portal/documents', icon: FileText },
       { label: 'Notifications', path: '/portal/notifications', icon: Bell },
+      { label: 'My Profile', path: '/portal/profile', icon: UserCircle },
     ],
   },
 ];
@@ -87,38 +80,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
   const navigate = useNavigate();
   const isAdmin = user?.role === 'ADMIN';
   const groups = isAdmin ? ADMIN_NAV_GROUPS : EMPLOYEE_NAV_GROUPS;
-  // Keep desktop rail to 13 icons (5 + 5 + 3) so h-10 w-10 pills fit cleanly with zero scroll or clipping
-  const desktopGroups = isAdmin
-    ? [
-        {
-          group: 'Core',
-          items: [
-            { label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
-            { label: 'Employees', path: '/admin/employees', icon: Users },
-            { label: 'Org Chart', path: '/admin/org-chart', icon: Network },
-            { label: 'Departments', path: '/admin/departments', icon: Building2 },
-            { label: 'Projects', path: '/admin/projects', icon: FolderKanban },
-          ],
-        },
-        {
-          group: 'Operations',
-          items: [
-            { label: 'Recruitment', path: '/admin/recruitment', icon: Briefcase },
-            { label: 'Attendance', path: '/admin/attendance', icon: Clock },
-            { label: 'Leave Requests', path: '/admin/leaves', icon: CalendarDays },
-            { label: 'Payroll', path: '/admin/payroll', icon: CreditCard },
-            { label: 'Documents', path: '/admin/documents', icon: FileText },
-          ],
-        },
-        {
-          group: 'System',
-          items: [
-            { label: 'Reports & Analytics', path: '/admin/reports', icon: BarChart3 },
-            { label: 'Settings', path: '/admin/settings', icon: Settings },
-          ],
-        },
-      ]
-    : EMPLOYEE_NAV_GROUPS;
+  const desktopGroups = groups;
 
   const handleLogout = async () => {
     await logout();
@@ -198,8 +160,8 @@ export function Sidebar({ mobileOpen, setMobileOpen }) {
                   className="h-8 w-8 rounded-full object-contain bg-white p-0.5 border border-border/70"
                 />
                 <div>
-                  <p className="text-sm font-semibold text-foreground">GeoHR</p>
-                  <p className="text-[11px] text-muted-foreground">GeoPlanet Solution</p>
+                  <p className="text-sm font-semibold text-foreground">GeoPlanet Inventory</p>
+                  <p className="text-[11px] text-muted-foreground">Office Inventory System</p>
                 </div>
               </div>
               <button
