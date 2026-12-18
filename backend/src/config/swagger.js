@@ -4,10 +4,10 @@ const options = {
   definition: {
     openapi: '3.0.3',
     info: {
-      title: 'VeloceHR Enterprise HRMS API',
+      title: 'GeoPlanet Inventory API',
       version: '1.0.0',
       description:
-        'Production REST API for Human Resource & Employee Management System with JWT authentication, RBAC, attendance, leaves, payroll PDFs, documents, reports, and notifications.',
+        'Production REST API for GeoPlanet Inventory Management System with JWT authentication, stock ledger, material requests, issues, custody, returns, procurement, maintenance, and reporting.',
     },
     servers: [
       {

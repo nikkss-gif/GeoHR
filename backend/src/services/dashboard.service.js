@@ -1,7 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { toUtcDateOnly } from '../utils/date.js';
 import { getRecentActivities } from './activity.service.js';
-import { getEmployeeLeaveBalances } from './leave.service.js';
 
 export async function getAdminDashboardData(companyId = null) {
   const today = toUtcDateOnly(new Date());
@@ -24,11 +23,8 @@ export async function getAdminDashboardData(companyId = null) {
     prisma.employee.count({ where: compFilter }),
     prisma.employee.count({ where: { ...compFilter, status: 'ACTIVE' } }),
     prisma.employee.count({ where: { ...compFilter, status: 'ON_LEAVE' } }),
-    prisma.attendance.findMany({
-      where: { date: today, ...empCompFilter },
-      select: { status: true, isLate: true },
-    }),
-    prisma.leave.count({ where: { status: 'PENDING', ...empCompFilter } }),
+    Promise.resolve([]),
+    Promise.resolve(0),
     prisma.department.findMany({
       where: compFilter,
       include: {
@@ -52,11 +48,7 @@ export async function getAdminDashboardData(companyId = null) {
       },
     }),
     getRecentActivities(10, companyId),
-    prisma.holiday.findMany({
-      where: { date: { gte: today }, ...(companyId ? { OR: [{ companyId }, { companyId: null }] } : {}) },
-      orderBy: { date: 'asc' },
-      take: 5,
-    }),
+    Promise.resolve([]),
   ]);
 
   const presentToday = todayAttendance.filter((a) =>
@@ -72,10 +64,7 @@ export async function getAdminDashboardData(companyId = null) {
     const mStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
     const mEnd = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0, 23, 59, 59, 999));
 
-    const records = await prisma.attendance.findMany({
-      where: { date: { gte: mStart, lte: mEnd }, ...empCompFilter },
-      select: { status: true },
-    });
+    const records = [];
 
     const label = mStart.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
     monthlyChart.push({
@@ -141,10 +130,7 @@ export async function getAdminDashboardData(companyId = null) {
     const m = d.getUTCMonth() + 1;
     const y = d.getUTCFullYear();
     const label = d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
-    const agg = await prisma.payroll.aggregate({
-      where: { month: m, year: y, ...empCompFilter },
-      _sum: { grossSalary: true, netSalary: true, totalDeductions: true },
-    });
+    const agg = { _sum: { netSalary: 0, grossSalary: 0 } };
     monthlyPayrollOverview.push({
       month: label,
       gross: Math.round(agg._sum.grossSalary || 0),
@@ -155,30 +141,9 @@ export async function getAdminDashboardData(companyId = null) {
 
   // Leave distribution by leaveType
   const [leaveTypesAll, groupedLeaves, pendingApprovals] = await Promise.all([
-    prisma.leaveType.findMany({ select: { id: true, name: true, color: true } }),
-    prisma.leave.groupBy({
-      by: ['leaveTypeId'],
-      _count: { id: true },
-      _sum: { totalDays: true },
-    }),
-    prisma.leave.findMany({
-      where: { status: 'PENDING', ...empCompFilter },
-      take: 5,
-      orderBy: { createdAt: 'desc' },
-      include: {
-        leaveType: { select: { name: true, color: true } },
-        employee: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            employeeCode: true,
-            avatarUrl: true,
-            department: { select: { name: true } },
-          },
-        },
-      },
-    }),
+    Promise.resolve([]),
+    Promise.resolve([]),
+    Promise.resolve([]),
   ]);
 
   const leaveDistribution = leaveTypesAll
@@ -303,28 +268,11 @@ export async function getEmployeeDashboardData(userId) {
     recentActivities,
     latestPayslip,
   ] = await Promise.all([
-    prisma.attendance.findUnique({
-      where: { employeeId_date: { employeeId: empId, date: today } },
-    }),
-    prisma.attendance.findMany({
-      where: {
-        employeeId: empId,
-        date: { gte: monthStart, lte: monthEnd },
-      },
-      orderBy: { date: 'desc' },
-    }),
-    getEmployeeLeaveBalances(empId),
-    prisma.leave.findMany({
-      where: { employeeId: empId },
-      include: { leaveType: { select: { name: true, color: true } } },
-      orderBy: { createdAt: 'desc' },
-      take: 4,
-    }),
-    prisma.holiday.findMany({
-      where: { date: { gte: today } },
-      orderBy: { date: 'asc' },
-      take: 5,
-    }),
+    Promise.resolve(null),
+    Promise.resolve([]),
+    Promise.resolve([]),
+    Promise.resolve([]),
+    Promise.resolve([]),
     prisma.notification.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
@@ -335,10 +283,7 @@ export async function getEmployeeDashboardData(userId) {
       orderBy: { createdAt: 'desc' },
       take: 6,
     }),
-    prisma.payroll.findFirst({
-      where: { employeeId: empId },
-      orderBy: [{ year: 'desc' }, { month: 'desc' }],
-    }),
+    Promise.resolve(null),
   ]);
 
   const presentDays = monthlyAttendance.filter((a) => ['PRESENT', 'LATE'].includes(a.status)).length;

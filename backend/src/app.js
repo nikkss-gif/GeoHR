@@ -60,7 +60,7 @@ app.use('/uploads/avatars', express.static(`${env.uploadDir}/avatars`));
 app.get('/health', (req, res) => {
   res.json({
     success: true,
-    service: 'velocehr-api',
+    service: 'geoplanet-inventory-api',
     environment: env.nodeEnv,
     timestamp: new Date().toISOString(),
   });

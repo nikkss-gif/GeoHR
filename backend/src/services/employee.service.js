@@ -47,7 +47,6 @@ export async function listEmployees({
         user: { select: { id: true, email: true, role: true, isActive: true, lastLoginAt: true } },
         department: { select: { id: true, name: true, code: true } },
         manager: { select: { id: true, firstName: true, lastName: true, employeeCode: true } },
-        salaryStructure: { select: { basicSalary: true, currency: true } },
       },
     }),
     prisma.employee.count({ where }),
@@ -72,7 +71,6 @@ export async function getEmployeeById(id) {
       department: true,
       manager: { select: { id: true, firstName: true, lastName: true, designation: true, employeeCode: true } },
       subordinates: { select: { id: true, firstName: true, lastName: true, designation: true, employeeCode: true } },
-      salaryStructure: true,
       documents: { orderBy: { createdAt: 'desc' }, take: 10 },
       leaves: {
         include: { leaveType: { select: { name: true, color: true } } },
@@ -147,19 +145,7 @@ export async function createEmployee(data, actor, companyId = null) {
     });
 
     if (data.basicSalary !== undefined && data.basicSalary > 0) {
-      await tx.salaryStructure.create({
-        data: {
-          employeeId: employee.id,
-          basicSalary: data.basicSalary,
-          hra: Math.round(data.basicSalary * 0.25),
-          transportAllowance: 250,
-          medicalAllowance: 200,
-          specialAllowance: Math.round(data.basicSalary * 0.1),
-          pfDeduction: Math.round(data.basicSalary * 0.06),
-          taxDeduction: Math.round(data.basicSalary * 0.1),
-          professionalTax: 50,
-        },
-      });
+      
     }
 
     return employee;
@@ -176,7 +162,7 @@ export async function createEmployee(data, actor, companyId = null) {
     }),
     createNotification({
       userId: result.userId,
-      title: 'Welcome to VeloceHR',
+      title: 'Welcome to GeoPlanet Inventory',
       message: `Your employee profile (${result.employeeCode}) has been created. Please review your profile details.`,
       type: 'SYSTEM',
       link: '/portal/profile',

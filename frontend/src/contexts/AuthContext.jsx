@@ -14,7 +14,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {
-    const token = localStorage.getItem('velocehr_token');
+    const token = (localStorage.getItem('geoplanet_inventory_token') || localStorage.getItem('velocehr_token'));
     if (!token) {
       setUser(null);
       setLoading(false);
@@ -25,7 +25,7 @@ export function AuthProvider({ children }) {
       setUser(res.data.data);
       return res.data.data;
     } catch {
-      localStorage.removeItem('velocehr_token');
+      localStorage.removeItem('geoplanet_inventory_token'); localStorage.removeItem('velocehr_token');
       setUser(null);
       return null;
     } finally {

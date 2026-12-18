@@ -365,10 +365,10 @@ async function seed() {
   const empHash = await bcrypt.hash('Employee@123', 10);
 
   await prisma.user.upsert({
-    where: { email: 'admin@velocehr.com' },
+    where: { email: 'admin@geoplanet.local' },
     update: { role: 'ADMIN', systemRole: 'SUPER_ADMIN', companyId: optatech.id },
     create: {
-      email: 'admin@velocehr.com',
+      email: 'admin@geoplanet.local',
       passwordHash: adminHash,
       role: 'ADMIN',
       systemRole: 'SUPER_ADMIN',
@@ -378,10 +378,10 @@ async function seed() {
   });
 
   await prisma.user.upsert({
-    where: { email: 'employee@velocehr.com' },
+    where: { email: 'employee@geoplanet.local' },
     update: { role: 'EMPLOYEE', systemRole: 'EMPLOYEE', companyId: optatech.id },
     create: {
-      email: 'employee@velocehr.com',
+      email: 'employee@geoplanet.local',
       passwordHash: empHash,
       role: 'EMPLOYEE',
       systemRole: 'EMPLOYEE',
@@ -435,8 +435,7 @@ async function seed() {
       update: {
         companyId: optatech.id,
         departmentId: optaDepts[member.dept].id,
-        designationId: desigMap[member.designation]?.id || null,
-        designation: member.designation,
+                designation: member.designation,
         verificationStatus: 'PENDING_HR_VERIFICATION',
         isPublicImport: true,
         notes: 'Imported from public Optatech About page. Pending HR verification (demo placeholder email; no unverified phone/salary/bank data).',
@@ -446,8 +445,7 @@ async function seed() {
         employeeCode: member.code,
         userId: user.id,
         departmentId: optaDepts[member.dept].id,
-        designationId: desigMap[member.designation]?.id || null,
-        firstName: member.firstName,
+                firstName: member.firstName,
         lastName: member.lastName,
         email: demoEmail,
         designation: member.designation,
@@ -550,19 +548,19 @@ async function seed() {
 
   // Link existing demo admin/employee users to GeoPlanet Solution Pvt. Ltd.
   await prisma.user.updateMany({
-    where: { email: { in: ['admin@velocehr.com', 'employee@velocehr.com'] } },
+    where: { email: { in: ['admin@geoplanet.local', 'employee@geoplanet.local'] } },
     data: { companyId: geoplanet.id },
   });
   await prisma.employee.updateMany({
-    where: { email: { in: ['admin@velocehr.com', 'employee@velocehr.com'] } },
+    where: { email: { in: ['admin@geoplanet.local', 'employee@geoplanet.local'] } },
     data: { companyId: geoplanet.id },
   });
   await prisma.employee.updateMany({
-    where: { OR: [{ email: 'admin@velocehr.com' }, { firstName: 'Elena' }] },
+    where: { OR: [{ email: 'admin@geoplanet.local' }, { firstName: 'Elena' }] },
     data: { firstName: 'Ashok', lastName: 'Sharma', companyId: geoplanet.id },
   });
   await prisma.employee.updateMany({
-    where: { OR: [{ email: 'employee@velocehr.com' }, { firstName: 'Liam' }] },
+    where: { OR: [{ email: 'employee@geoplanet.local' }, { firstName: 'Liam' }] },
     data: { firstName: 'Nikhil', lastName: 'Vyas', companyId: geoplanet.id },
   });
   // Update historical notification & activity log text from old demo names
@@ -578,10 +576,7 @@ async function seed() {
         actor_name = REPLACE(REPLACE(REPLACE(actor_name, 'Liam Mercer', 'Nikhil Vyas'), 'Elena Vance', 'Ashok Sharma'), 'Liam', 'Nikhil Vyas')
     WHERE details LIKE '%Liam%' OR details LIKE '%Elena%' OR details LIKE '%VeloceHR%' OR actor_name LIKE '%Liam%' OR actor_name LIKE '%Elena%';
   `);
-  await prisma.salaryStructure.updateMany({
-    where: { currency: 'USD' },
-    data: { currency: 'INR' },
-  });
+  
   await prisma.employee.updateMany({
     where: { workLocation: { contains: 'San Francisco' } },
     data: { workLocation: 'Jaipur HQ', city: 'Jaipur', state: 'Rajasthan', country: 'India' },

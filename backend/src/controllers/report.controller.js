@@ -10,7 +10,7 @@ export const preview = asyncHandler(async (req, res) => {
 export const exportCsv = asyncHandler(async (req, res) => {
   const { type = 'employees', month, year, departmentId = '' } = req.query;
   const csv = await reportService.exportReportCsv({ companyId: req.companyId, type, month, year, departmentId });
-  const filename = `velocehr-${type}-report-${new Date().toISOString().split('T')[0]}.csv`;
+  const filename = `geoplanet-inventory-${type}-report-${new Date().toISOString().split('T')[0]}.csv`;
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
   res.send(csv);

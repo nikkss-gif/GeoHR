@@ -49,51 +49,10 @@ enum EmployeeStatus {
   TERMINATED
 }
 
-enum AttendanceStatus {
-  PRESENT
-  ABSENT
-  HALF_DAY
-  LATE
-  ON_LEAVE
-  HOLIDAY
-}
-
-enum LeaveStatus {
-  PENDING
-  APPROVED
-  REJECTED
-  CANCELLED
-}
-
-enum PayrollStatus {
-  DRAFT
-  PROCESSED
-  PAID
-}
-
-enum DocumentCategory {
-  OFFER_LETTER
-  EXPERIENCE_LETTER
-  CONTRACT
-  ID_PROOF
-  PAYSLIP
-  POLICY
-  OTHER
-}
-
 enum NotificationType {
   LEAVE
-  ATTENDANCE
-  PAYROLL
   ANNOUNCEMENT
-  DOCUMENT
   SYSTEM
-}
-
-enum HolidayType {
-  PUBLIC
-  COMPANY
-  OPTIONAL
 }
 
 enum ProjectStatus {
@@ -101,21 +60,6 @@ enum ProjectStatus {
   PLANNING
   ON_HOLD
   COMPLETED
-}
-
-enum JobStatus {
-  OPEN
-  PAUSED
-  CLOSED
-}
-
-enum CandidateStage {
-  APPLIED
-  SCREENING
-  INTERVIEW
-  OFFER
-  HIRED
-  REJECTED
 }
 
 model Company {
@@ -143,11 +87,7 @@ model Company {
   users        User[]
   departments  Department[]
   employees    Employee[]
-  advisors     Advisor[]
   projects     Project[]
-  jobOpenings  JobOpening[]
-  holidays     Holiday[]
-  leaveTypes   LeaveType[]
   activityLogs ActivityLog[]
 
   itemCategories      ItemCategory[]
@@ -172,20 +112,6 @@ model Company {
   maintenanceRecords  MaintenanceRecord[]
 
   @@map("companies")
-}
-
-model Designation {
-  id          String   @id @default(cuid())
-  title       String   @unique
-  category    String
-  description String?
-  isActive    Boolean  @default(true) @map("is_active")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
-
-  employees Employee[]
-
-  @@map("designations")
 }
 
 model RolePermission {
@@ -224,10 +150,8 @@ model User {
 
   company           Company?       @relation(fields: [companyId], references: [id], onDelete: SetNull)
   employee          Employee?
-  uploadedDocuments Document[]     @relation("UploadedDocuments")
   notifications     Notification[]
   activityLogs      ActivityLog[]
-  generatedPayrolls Payroll[]      @relation("GeneratedPayrolls")
 
   createdItems         InventoryItem[]       @relation("ItemCreatedBy")
   stockMovements       StockMovement[]       @relation("MovementPerformedBy")
@@ -270,7 +194,6 @@ model Department {
   head        Employee?    @relation("DepartmentHead", fields: [headEmployeeId], references: [id], onDelete: SetNull)
   employees   Employee[]   @relation("DepartmentEmployees")
   projects    Project[]
-  jobOpenings JobOpening[]
 
   materialRequests     MaterialRequest[]
   itemIssues           ItemIssue[]
@@ -289,7 +212,6 @@ model Employee {
   employeeCode             String             @unique @map("employee_code")
   userId                   String             @unique @map("user_id")
   departmentId             String?            @map("department_id")
-  designationId            String?            @map("designation_id")
   managerId                String?            @map("manager_id")
   firstName                String             @map("first_name")
   lastName                 String             @map("last_name")
@@ -322,16 +244,9 @@ model Employee {
   company           Company?         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   department        Department?      @relation("DepartmentEmployees", fields: [departmentId], references: [id], onDelete: SetNull)
-  designationMaster Designation?     @relation(fields: [designationId], references: [id], onDelete: SetNull)
   headedDepartments Department[]     @relation("DepartmentHead")
   manager           Employee?        @relation("EmployeeManager", fields: [managerId], references: [id], onDelete: SetNull)
   subordinates      Employee[]       @relation("EmployeeManager")
-  attendance        Attendance[]
-  leaves            Leave[]          @relation("EmployeeLeaves")
-  reviewedLeaves    Leave[]          @relation("LeaveReviewer")
-  salaryStructure   SalaryStructure?
-  payrolls          Payroll[]
-  documents         Document[]
   managedProjects   Project[]        @relation("ProjectManager")
   projectMembers    ProjectMember[]
 
@@ -347,25 +262,6 @@ model Employee {
   @@index([departmentId])
   @@index([status])
   @@map("employees")
-}
-
-model Advisor {
-  id                  String             @id @default(cuid())
-  companyId           String             @map("company_id")
-  firstName           String             @map("first_name")
-  lastName            String             @map("last_name")
-  title               String
-  category            String             @default("Advisory Board")
-  verificationStatus  VerificationStatus @default(PENDING_HR_VERIFICATION) @map("verification_status")
-  isConfirmedEmployee Boolean            @default(false) @map("is_confirmed_employee")
-  notes               String?
-  createdAt           DateTime           @default(now()) @map("created_at")
-  updatedAt           DateTime           @updatedAt @map("updated_at")
-
-  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-
-  @@index([companyId])
-  @@map("advisors")
 }
 
 model Project {
@@ -411,198 +307,6 @@ model ProjectMember {
   @@map("project_members")
 }
 
-model JobOpening {
-  id             String         @id @default(cuid())
-  companyId      String         @map("company_id")
-  title          String
-  departmentId   String?        @map("department_id")
-  designation    String
-  location       String         @default("Jaipur / Hybrid")
-  employmentType EmploymentType @default(FULL_TIME) @map("employment_type")
-  openingsCount  Int            @default(1) @map("openings_count")
-  status         JobStatus      @default(OPEN)
-  description    String?
-  createdAt      DateTime       @default(now()) @map("created_at")
-  updatedAt      DateTime       @updatedAt @map("updated_at")
-
-  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  candidates Candidate[]
-
-  @@index([companyId])
-  @@map("job_openings")
-}
-
-model Candidate {
-  id            String         @id @default(cuid())
-  jobOpeningId  String         @map("job_opening_id")
-  fullName      String         @map("full_name")
-  email         String
-  phone         String?
-  stage         CandidateStage @default(APPLIED)
-  interviewDate DateTime?      @map("interview_date")
-  notes         String?
-  rating        Int?
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @updatedAt @map("updated_at")
-
-  jobOpening JobOpening @relation(fields: [jobOpeningId], references: [id], onDelete: Cascade)
-
-  @@index([jobOpeningId])
-  @@map("candidates")
-}
-
-model Attendance {
-  id          String           @id @default(cuid())
-  employeeId  String           @map("employee_id")
-  date        DateTime         @db.Date
-  checkIn     DateTime?        @map("check_in")
-  checkOut    DateTime?        @map("check_out")
-  status      AttendanceStatus @default(PRESENT)
-  workHours   Float?           @map("work_hours")
-  lateMinutes Int              @default(0) @map("late_minutes")
-  isLate      Boolean          @default(false) @map("is_late")
-  notes       String?
-  location    String?
-  createdAt   DateTime         @default(now()) @map("created_at")
-  updatedAt   DateTime         @updatedAt @map("updated_at")
-
-  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-
-  @@unique([employeeId, date])
-  @@index([date])
-  @@index([status])
-  @@map("attendance")
-}
-
-model LeaveType {
-  id                 String   @id @default(cuid())
-  companyId          String?  @map("company_id")
-  name               String   @unique
-  code               String   @unique
-  description        String?
-  defaultDaysPerYear Int      @default(12) @map("default_days_per_year")
-  isPaid             Boolean  @default(true) @map("is_paid")
-  carryForward       Boolean  @default(false) @map("carry_forward")
-  color              String   @default("#0C7C49")
-  isActive           Boolean  @default(true) @map("is_active")
-  createdAt          DateTime @default(now()) @map("created_at")
-  updatedAt          DateTime @updatedAt @map("updated_at")
-
-  company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  leaves  Leave[]
-
-  @@map("leave_types")
-}
-
-model Leave {
-  id            String      @id @default(cuid())
-  employeeId    String      @map("employee_id")
-  leaveTypeId   String      @map("leave_type_id")
-  startDate     DateTime    @map("start_date") @db.Date
-  endDate       DateTime    @map("end_date") @db.Date
-  totalDays     Float       @map("total_days")
-  isHalfDay     Boolean     @default(false) @map("is_half_day")
-  reason        String
-  status        LeaveStatus @default(PENDING)
-  reviewedById  String?     @map("reviewed_by_id")
-  reviewedAt    DateTime?   @map("reviewed_at")
-  reviewComment String?     @map("review_comment")
-  createdAt     DateTime    @default(now()) @map("created_at")
-  updatedAt     DateTime    @updatedAt @map("updated_at")
-
-  employee   Employee  @relation("EmployeeLeaves", fields: [employeeId], references: [id], onDelete: Cascade)
-  leaveType  LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
-  reviewedBy Employee? @relation("LeaveReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
-
-  @@index([employeeId])
-  @@index([status])
-  @@index([startDate, endDate])
-  @@map("leaves")
-}
-
-model SalaryStructure {
-  id                 String   @id @default(cuid())
-  employeeId         String   @unique @map("employee_id")
-  basicSalary        Float    @map("basic_salary")
-  hra                Float    @default(0)
-  transportAllowance Float    @default(0) @map("transport_allowance")
-  medicalAllowance   Float    @default(0) @map("medical_allowance")
-  specialAllowance   Float    @default(0) @map("special_allowance")
-  bonus              Float    @default(0)
-  pfDeduction        Float    @default(0) @map("pf_deduction")
-  taxDeduction       Float    @default(0) @map("tax_deduction")
-  professionalTax    Float    @default(0) @map("professional_tax")
-  otherDeductions    Float    @default(0) @map("other_deductions")
-  currency           String   @default("INR")
-  effectiveFrom      DateTime @default(now()) @map("effective_from")
-  bankName           String?  @map("bank_name")
-  bankAccountNumber  String?  @map("bank_account_number")
-  taxId              String?  @map("tax_id")
-  createdAt          DateTime @default(now()) @map("created_at")
-  updatedAt          DateTime @updatedAt @map("updated_at")
-
-  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-
-  @@map("salary_structures")
-}
-
-model Payroll {
-  id              String        @id @default(cuid())
-  employeeId      String        @map("employee_id")
-  month           Int
-  year            Int
-  payPeriodStart  DateTime      @map("pay_period_start") @db.Date
-  payPeriodEnd    DateTime      @map("pay_period_end") @db.Date
-  workingDays     Int           @default(22) @map("working_days")
-  presentDays     Float         @default(22) @map("present_days")
-  leaveDays       Float         @default(0) @map("leave_days")
-  basicSalary     Float         @map("basic_salary")
-  totalAllowances Float         @map("total_allowances")
-  grossSalary     Float         @map("gross_salary")
-  totalDeductions Float         @map("total_deductions")
-  netSalary       Float         @map("net_salary")
-  breakdown       Json?
-  status          PayrollStatus @default(PROCESSED)
-  paymentDate     DateTime?     @map("payment_date")
-  paymentRef      String?       @map("payment_ref")
-  notes           String?
-  generatedById   String?       @map("generated_by_id")
-  createdAt       DateTime      @default(now()) @map("created_at")
-  updatedAt       DateTime      @updatedAt @map("updated_at")
-
-  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  generatedBy User?    @relation("GeneratedPayrolls", fields: [generatedById], references: [id], onDelete: SetNull)
-
-  @@unique([employeeId, month, year])
-  @@index([month, year])
-  @@map("payroll")
-}
-
-model Document {
-  id            String           @id @default(cuid())
-  employeeId    String?          @map("employee_id")
-  uploadedById  String           @map("uploaded_by_id")
-  title         String
-  category      DocumentCategory @default(OTHER)
-  description   String?
-  fileName      String           @map("file_name")
-  originalName  String           @map("original_name")
-  mimeType      String           @map("mime_type")
-  fileSize      Int              @map("file_size")
-  filePath      String           @map("file_path")
-  isCompanyWide Boolean          @default(false) @map("is_company_wide")
-  createdAt     DateTime         @default(now()) @map("created_at")
-  updatedAt     DateTime         @updatedAt @map("updated_at")
-
-  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  uploadedBy User      @relation("UploadedDocuments", fields: [uploadedById], references: [id], onDelete: Cascade)
-
-  @@index([employeeId])
-  @@index([category])
-  @@map("documents")
-}
-
 model Notification {
   id        String           @id @default(cuid())
   userId    String           @map("user_id")
@@ -618,24 +322,6 @@ model Notification {
 
   @@index([userId, isRead])
   @@map("notifications")
-}
-
-model Holiday {
-  id          String      @id @default(cuid())
-  companyId   String?     @map("company_id")
-  name        String
-  date        DateTime    @db.Date
-  type        HolidayType @default(PUBLIC)
-  description String?
-  isRecurring Boolean     @default(false) @map("is_recurring")
-  createdAt   DateTime    @default(now()) @map("created_at")
-  updatedAt   DateTime    @updatedAt @map("updated_at")
-
-  company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
-
-  @@index([date])
-  @@index([companyId])
-  @@map("holidays")
 }
 
 model ActivityLog {

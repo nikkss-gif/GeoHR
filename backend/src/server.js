@@ -11,7 +11,7 @@ async function bootstrap() {
   }
 
   const server = app.listen(env.port, () => {
-    console.log(`VeloceHR API listening on http://localhost:${env.port}`);
+    console.log(`GeoPlanet Inventory API listening on http://localhost:${env.port}`);
     console.log(`Swagger Docs available at http://localhost:${env.port}/api-docs`);
   });
 

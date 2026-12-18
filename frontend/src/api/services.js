@@ -41,50 +41,6 @@ export const departmentApi = {
     apiClient.post(`/departments/${id}/assign`, { employeeIds }).then((r) => r.data),
 };
 
-export const attendanceApi = {
-  checkIn: (payload = {}) => apiClient.post('/attendance/check-in', payload).then((r) => r.data.data),
-  checkOut: (payload = {}) => apiClient.post('/attendance/check-out', payload).then((r) => r.data.data),
-  myAttendance: (params) => apiClient.get('/attendance/me', { params }).then((r) => r.data.data),
-  list: (params) => apiClient.get('/attendance', { params }).then((r) => r.data.data),
-  monthlyReport: (params) => apiClient.get('/attendance/monthly-report', { params }).then((r) => r.data.data),
-  record: (payload) => apiClient.post('/attendance/record', payload).then((r) => r.data.data),
-};
-
-export const leaveApi = {
-  listTypes: (all = false) =>
-    apiClient.get('/leaves/types', { params: all ? { all: 'true' } : {} }).then((r) => r.data.data),
-  createType: (payload) => apiClient.post('/leaves/types', payload).then((r) => r.data.data),
-  updateType: (id, payload) => apiClient.put(`/leaves/types/${id}`, payload).then((r) => r.data.data),
-  myBalances: (year) => apiClient.get('/leaves/my-balances', { params: { year } }).then((r) => r.data.data),
-  calendar: (params) => apiClient.get('/leaves/calendar', { params }).then((r) => r.data.data),
-  list: (params) => apiClient.get('/leaves', { params }).then((r) => r.data.data),
-  apply: (payload) => apiClient.post('/leaves', payload).then((r) => r.data.data),
-  review: (id, payload) => apiClient.patch(`/leaves/${id}/review`, payload).then((r) => r.data.data),
-  cancel: (id) => apiClient.patch(`/leaves/${id}/cancel`).then((r) => r.data.data),
-};
-
-export const payrollApi = {
-  listStructures: (params) => apiClient.get('/payroll/salary-structures', { params }).then((r) => r.data.data),
-  upsertStructure: (payload) => apiClient.put('/payroll/salary-structures', payload).then((r) => r.data.data),
-  list: (params) => apiClient.get('/payroll', { params }).then((r) => r.data.data),
-  generate: (payload) => apiClient.post('/payroll/generate', payload).then((r) => r.data.data),
-  updateStatus: (id, payload) => apiClient.patch(`/payroll/${id}/status`, payload).then((r) => r.data.data),
-  myPayroll: () => apiClient.get('/payroll/me').then((r) => r.data.data),
-  downloadPayslipBlob: (id) =>
-    apiClient.get(`/payroll/${id}/payslip`, { responseType: 'blob' }).then((r) => r.data),
-};
-
-export const documentApi = {
-  list: (params) => apiClient.get('/documents', { params }).then((r) => r.data.data),
-  upload: (formData) =>
-    apiClient
-      .post('/documents', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
-      .then((r) => r.data.data),
-  downloadBlob: (id) =>
-    apiClient.get(`/documents/${id}/download`, { responseType: 'blob' }).then((r) => r.data),
-  remove: (id) => apiClient.delete(`/documents/${id}`).then((r) => r.data),
-};
-
 export const notificationApi = {
   list: (unreadOnly = false) =>
     apiClient.get('/notifications', { params: unreadOnly ? { unreadOnly: 'true' } : {} }).then((r) => r.data.data),
@@ -102,9 +58,6 @@ export const reportApi = {
 export const settingsApi = {
   getCompany: () => apiClient.get('/settings/company').then((r) => r.data.data),
   updateCompany: (payload) => apiClient.put('/settings/company', payload).then((r) => r.data.data),
-  listHolidays: (year) => apiClient.get('/settings/holidays', { params: { year } }).then((r) => r.data.data),
-  createHoliday: (payload) => apiClient.post('/settings/holidays', payload).then((r) => r.data.data),
-  deleteHoliday: (id) => apiClient.delete(`/settings/holidays/${id}`).then((r) => r.data),
 };
 
 export const orgApi = {

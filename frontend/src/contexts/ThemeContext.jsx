@@ -16,12 +16,12 @@ function applyDomTheme(nextTheme) {
     root.classList.remove('dark');
     root.style.colorScheme = 'light';
   }
-  localStorage.setItem('velocehr_theme', nextTheme);
+  localStorage.setItem('geoplanet_inventory_theme', nextTheme);
 }
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
-    const saved = localStorage.getItem('velocehr_theme');
+    const saved = (localStorage.getItem('geoplanet_inventory_theme') || localStorage.getItem('velocehr_theme'));
     return saved === 'dark' ? 'dark' : 'light';
   });
   const timerRef = useRef(null);

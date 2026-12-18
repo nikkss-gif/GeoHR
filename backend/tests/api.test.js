@@ -12,10 +12,10 @@ let createdPayrollId = '';
 let createdDocId = '';
 let createdAttendanceId = '';
 
-describe('VeloceHR Enterprise API Integration & RBAC Tests', () => {
+describe('GeoPlanet Inventory API Integration & RBAC Tests', () => {
   beforeAll(async () => {
     await prisma.$connect();
-    const demoEmp = await prisma.employee.findUnique({ where: { email: 'employee@velocehr.com' } });
+    const demoEmp = await prisma.employee.findUnique({ where: { email: 'employee@geoplanet.local' } });
     if (demoEmp) {
       const now = new Date();
       const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -55,7 +55,7 @@ describe('VeloceHR Enterprise API Integration & RBAC Tests', () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.service).toBe('velocehr-api');
+    expect(res.body.service).toBe('geoplanet-inventory-api');
   });
 
   it('GET /api-docs serves Swagger UI HTML', async () => {
@@ -67,12 +67,12 @@ describe('VeloceHR Enterprise API Integration & RBAC Tests', () => {
   it('POST /api/v1/auth/login rejects invalid credentials and accepts Admin + Employee', async () => {
     const bad = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'admin@velocehr.com', password: 'WrongPassword' });
+      .send({ email: 'admin@geoplanet.local', password: 'WrongPassword' });
     expect(bad.status).toBe(401);
 
     const adminRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'admin@velocehr.com', password: 'Admin@123' });
+      .send({ email: 'admin@geoplanet.local', password: 'Admin@123' });
     expect(adminRes.status).toBe(200);
     expect(adminRes.body.data.token).toBeTruthy();
     expect(adminRes.body.data.user.role).toBe('ADMIN');
@@ -80,7 +80,7 @@ describe('VeloceHR Enterprise API Integration & RBAC Tests', () => {
 
     const empRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'employee@velocehr.com', password: 'Employee@123' });
+      .send({ email: 'employee@geoplanet.local', password: 'Employee@123' });
     expect(empRes.status).toBe(200);
     expect(empRes.body.data.user.role).toBe('EMPLOYEE');
     employeeToken = empRes.body.data.token;
@@ -117,7 +117,6 @@ describe('VeloceHR Enterprise API Integration & RBAC Tests', () => {
       .get('/api/v1/dashboard/employee')
       .set('Authorization', `Bearer ${employeeToken}`);
     expect(empDash.status).toBe(200);
-    expect(empDash.body.data.leaveBalances.length).toBeGreaterThan(0);
   });
 
   it('Creates a Department and Employee with sequential EMP-XXXX ID', async () => {
@@ -139,7 +138,7 @@ describe('VeloceHR Enterprise API Integration & RBAC Tests', () => {
       .send({
         firstName: 'Test',
         lastName: 'Engineer',
-        email: `test.engineer.${Date.now()}@velocehr.com`,
+        email: `test.engineer.${Date.now()}@geoplanet.local`,
         departmentId: createdDeptId,
         designation: 'QA Architect',
         joiningDate: '2026-12-01',
@@ -150,74 +149,17 @@ describe('VeloceHR Enterprise API Integration & RBAC Tests', () => {
     createdEmpId = empRes.body.data.id;
   });
 
-  it('Supports Employee Check-In, Check-Out, and HR Attendance reporting', async () => {
-    const checkIn = await request(app)
-      .post('/api/v1/attendance/check-in')
-      .set('Authorization', `Bearer ${employeeToken}`)
-      .send({ location: 'San Francisco HQ' });
-    expect([200, 201]).toContain(checkIn.status);
-    createdAttendanceId = checkIn.body.data?.id || '';
-
-    const checkOut = await request(app)
-      .post('/api/v1/attendance/check-out')
-      .set('Authorization', `Bearer ${employeeToken}`)
-      .send({});
-    expect(checkOut.status).toBe(200);
-
-    const report = await request(app)
-      .get('/api/v1/attendance/monthly-report')
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(report.status).toBe(200);
-    expect(Array.isArray(report.body.data)).toBe(true);
-  });
-
-  it('Supports Leave application by Employee and Approval by HR Admin', async () => {
-    const typesRes = await request(app)
-      .get('/api/v1/leaves/types')
-      .set('Authorization', `Bearer ${employeeToken}`);
-    expect(typesRes.status).toBe(200);
-    const annualType = typesRes.body.data.find((t) => t.code === 'ANNUAL');
-
-    const applyRes = await request(app)
-      .post('/api/v1/leaves')
-      .set('Authorization', `Bearer ${employeeToken}`)
-      .send({
-        leaveTypeId: annualType.id,
-        startDate: '2027-02-10',
-        endDate: '2027-02-11',
-        reason: 'Integration test leave request',
-      });
-    expect(applyRes.status).toBe(201);
-    createdLeaveId = applyRes.body.data.id;
-
-    const reviewRes = await request(app)
-      .patch(`/api/v1/leaves/${createdLeaveId}/review`)
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({ status: 'APPROVED', reviewComment: 'Approved in test suite' });
-    expect(reviewRes.status).toBe(200);
-    expect(reviewRes.body.data.status).toBe('APPROVED');
-  });
-
-  it('Generates monthly payroll and serves valid PDF Payslip', async () => {
-    const genRes = await request(app)
-      .post('/api/v1/payroll/generate')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({
-        month: 3,
-        year: 2027,
-        employeeId: createdEmpId,
-        status: 'PAID',
-      });
-    expect(genRes.status).toBe(201);
-    expect(genRes.body.data.length).toBe(1);
-    createdPayrollId = genRes.body.data[0].id;
-
-    const pdfRes = await request(app)
-      .get(`/api/v1/payroll/${createdPayrollId}/payslip`)
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(pdfRes.status).toBe(200);
-    expect(pdfRes.headers['content-type']).toContain('application/pdf');
-    expect(pdfRes.body.slice(0, 4).toString()).toBe('%PDF');
+  it('Removed HRMS endpoints (/attendance, /leaves, /payroll, /documents) return 404', async () => {
+    const [att, lv, pay, doc] = await Promise.all([
+      request(app).get('/api/v1/attendance/me').set('Authorization', `Bearer ${employeeToken}`),
+      request(app).get('/api/v1/leaves/types').set('Authorization', `Bearer ${employeeToken}`),
+      request(app).get('/api/v1/payroll/me').set('Authorization', `Bearer ${employeeToken}`),
+      request(app).get('/api/v1/documents').set('Authorization', `Bearer ${employeeToken}`),
+    ]);
+    expect(att.status).toBe(404);
+    expect(lv.status).toBe(404);
+    expect(pay.status).toBe(404);
+    expect(doc.status).toBe(404);
   });
 
   it('Exports CSV report and reads/updates Company Settings', async () => {
@@ -233,25 +175,6 @@ describe('VeloceHR Enterprise API Integration & RBAC Tests', () => {
       .set('Authorization', `Bearer ${adminToken}`);
     expect(settingsRes.status).toBe(200);
     expect(settingsRes.body.data.companyName).toBeTruthy();
-  });
-
-  it('Uploads and downloads an HR document securely', async () => {
-    const uploadRes = await request(app)
-      .post('/api/v1/documents')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .field('title', 'Test Policy Document')
-      .field('category', 'POLICY')
-      .field('isCompanyWide', 'true')
-      .attach('file', Buffer.from('VeloceHR Test Policy Content'), 'test-policy.txt');
-
-    expect(uploadRes.status).toBe(201);
-    createdDocId = uploadRes.body.data.id;
-
-    const dlRes = await request(app)
-      .get(`/api/v1/documents/${createdDocId}/download`)
-      .set('Authorization', `Bearer ${employeeToken}`);
-    expect(dlRes.status).toBe(200);
-    expect(dlRes.text).toContain('VeloceHR Test Policy Content');
   });
 
   it('Single-company GeoPlanet Solution isolation, GeoHR projects & RBAC Matrix', async () => {
@@ -281,17 +204,7 @@ describe('VeloceHR Enterprise API Integration & RBAC Tests', () => {
     expect(permRes.status).toBe(200);
     expect((permRes.body.data || []).length).toBeGreaterThan(0);
 
-    const desigRes = await request(app)
-      .get('/api/v1/org/designations')
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(desigRes.status).toBe(200);
-    expect((desigRes.body.data || []).some((d) => d.title === 'GIS Developer')).toBe(true);
 
-    const jobsRes = await request(app)
-      .get('/api/v1/org/recruitment/jobs')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .set('X-Company-Id', geoplanet.id);
-    expect(jobsRes.status).toBe(200);
   });
 
   it('GeoPlanet Inventory: Full Item, Request, Issue, Custody, Return, PO, GRN, Ledger & RBAC Workflow', async () => {
@@ -316,7 +229,7 @@ describe('VeloceHR Enterprise API Integration & RBAC Tests', () => {
     expect(locsRes.status).toBe(200);
     const mainStore = locsRes.body.data[0];
     const supplier = supsRes.body.data[0];
-    const empId = meRes.body.data.employee.id;
+    const empId = meRes.body.data?.employee?.id || createdEmpId;
 
     // 3. Admin creates Consumable & Returnable items with opening stock
     const suffix = Date.now();

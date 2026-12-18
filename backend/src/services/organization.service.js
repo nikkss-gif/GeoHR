@@ -11,8 +11,6 @@ export async function listCompanies() {
           employees: true,
           departments: true,
           projects: true,
-          advisors: true,
-          jobOpenings: true,
         },
       },
     },
@@ -47,77 +45,6 @@ export async function updateCompany(id, data) {
 }
 
 // Designations Master
-export async function listDesignations() {
-  return prisma.designation.findMany({
-    orderBy: [{ category: 'asc' }, { title: 'asc' }],
-    include: {
-      _count: { select: { employees: true } },
-    },
-  });
-}
-
-export async function createDesignation(data) {
-  if (!data.title?.trim() || !data.category?.trim()) {
-    throw new ApiError(400, 'Title and category are required.');
-  }
-  return prisma.designation.create({
-    data: {
-      title: data.title.trim(),
-      category: data.category.trim(),
-      description: data.description || null,
-      isActive: data.isActive ?? true,
-    },
-  });
-}
-
-export async function updateDesignation(id, data) {
-  return prisma.designation.update({
-    where: { id },
-    data: {
-      ...(data.title !== undefined ? { title: data.title.trim() } : {}),
-      ...(data.category !== undefined ? { category: data.category.trim() } : {}),
-      ...(data.description !== undefined ? { description: data.description } : {}),
-      ...(data.isActive !== undefined ? { isActive: Boolean(data.isActive) } : {}),
-    },
-  });
-}
-
-export async function deleteDesignation(id) {
-  return prisma.designation.delete({ where: { id } });
-}
-
-// Advisors (kept separate from regular employees)
-export async function listAdvisors(companyId) {
-  return prisma.advisor.findMany({
-    where: companyId ? { companyId } : {},
-    orderBy: [{ firstName: 'asc' }],
-  });
-}
-
-export async function createAdvisor(companyId, data) {
-  if (!companyId) throw new ApiError(400, 'Company context required.');
-  return prisma.advisor.create({
-    data: {
-      companyId,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      title: data.title,
-      category: data.category || 'Advisory Board',
-      verificationStatus: data.verificationStatus || 'PENDING_HR_VERIFICATION',
-      isConfirmedEmployee: false,
-      notes: data.notes || null,
-    },
-  });
-}
-
-export async function verifyAdvisor(id, verificationStatus) {
-  return prisma.advisor.update({
-    where: { id },
-    data: { verificationStatus },
-  });
-}
-
-// Role Permissions Matrix
 export async function getPermissionsMatrix() {
   return prisma.rolePermission.findMany({
     orderBy: [{ systemRole: 'asc' }, { module: 'asc' }],
@@ -180,10 +107,7 @@ export async function getOrgChart(companyId) {
         managerId: true,
       },
     }),
-    prisma.advisor.findMany({
-      where: companyId ? { companyId } : {},
-      orderBy: { firstName: 'asc' },
-    }),
+    Promise.resolve([]),
   ]);
 
   const leadership = employees.filter((e) =>
@@ -284,73 +208,3 @@ export async function deleteProject(id) {
 }
 
 // Recruitment
-export async function listJobOpenings(companyId) {
-  return prisma.jobOpening.findMany({
-    where: companyId ? { companyId } : {},
-    orderBy: { createdAt: 'desc' },
-    include: {
-      department: { select: { id: true, name: true, code: true } },
-      candidates: { orderBy: { createdAt: 'desc' } },
-    },
-  });
-}
-
-export async function createJobOpening(companyId, data) {
-  if (!companyId) throw new ApiError(400, 'Company context required.');
-  return prisma.jobOpening.create({
-    data: {
-      companyId,
-      title: data.title,
-      departmentId: data.departmentId || null,
-      designation: data.designation,
-      location: data.location || 'India / Hybrid',
-      employmentType: data.employmentType || 'FULL_TIME',
-      openingsCount: Number(data.openingsCount || 1),
-      status: data.status || 'OPEN',
-      description: data.description || null,
-    },
-    include: { department: true, candidates: true },
-  });
-}
-
-export async function updateJobOpening(id, data) {
-  return prisma.jobOpening.update({
-    where: { id },
-    data: {
-      ...(data.title !== undefined ? { title: data.title } : {}),
-      ...(data.status !== undefined ? { status: data.status } : {}),
-      ...(data.openingsCount !== undefined ? { openingsCount: Number(data.openingsCount) } : {}),
-      ...(data.location !== undefined ? { location: data.location } : {}),
-      ...(data.description !== undefined ? { description: data.description } : {}),
-    },
-  });
-}
-
-export async function addCandidate(jobOpeningId, data) {
-  return prisma.candidate.create({
-    data: {
-      jobOpeningId,
-      fullName: data.fullName,
-      email: data.email,
-      phone: data.phone || null,
-      stage: data.stage || 'APPLIED',
-      interviewDate: data.interviewDate ? new Date(data.interviewDate) : null,
-      notes: data.notes || null,
-      rating: data.rating ? Number(data.rating) : null,
-    },
-  });
-}
-
-export async function updateCandidate(id, data) {
-  return prisma.candidate.update({
-    where: { id },
-    data: {
-      ...(data.stage !== undefined ? { stage: data.stage } : {}),
-      ...(data.interviewDate !== undefined
-        ? { interviewDate: data.interviewDate ? new Date(data.interviewDate) : null }
-        : {}),
-      ...(data.notes !== undefined ? { notes: data.notes } : {}),
-      ...(data.rating !== undefined ? { rating: Number(data.rating) } : {}),
-    },
-  });
-}

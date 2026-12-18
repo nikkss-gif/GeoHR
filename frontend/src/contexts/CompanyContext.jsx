@@ -41,8 +41,8 @@ export function CompanyProvider({ children }) {
       }
       const chosen = active || list?.[0] || fallbackSetting;
       if (chosen) {
-        if (chosen.id && !localStorage.getItem('velocehr_company_id')) {
-          localStorage.setItem('velocehr_company_id', chosen.id);
+        if (chosen.id && !(localStorage.getItem('geoplanet_inventory_company_id') || localStorage.getItem('velocehr_company_id'))) {
+          localStorage.setItem('geoplanet_inventory_company_id', chosen.id);
         }
         setCompany({
           ...DEFAULT_COMPANY,
@@ -63,7 +63,7 @@ export function CompanyProvider({ children }) {
     (companyId) => {
       const found = companies.find((c) => c.id === companyId || c.slug === companyId);
       if (found) {
-        localStorage.setItem('velocehr_company_id', found.id);
+        localStorage.setItem('geoplanet_inventory_company_id', found.id);
         setCompany({
           ...DEFAULT_COMPANY,
           ...found,

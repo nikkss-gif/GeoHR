@@ -1,7 +1,7 @@
 {
-  "name": "hrms-backend",
+  "name": "geoplanet-inventory-backend",
   "version": "1.0.0",
-  "description": "Modern Enterprise HRMS REST API powered by Express, Prisma, and PostgreSQL",
+  "description": "GeoPlanet Inventory Management System REST API powered by Express, Prisma, and PostgreSQL",
   "type": "module",
   "main": "src/server.js",
   "scripts": {

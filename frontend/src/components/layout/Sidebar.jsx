@@ -41,6 +41,7 @@ export const ADMIN_NAV_GROUPS = [
       { label: 'Staff Inventory', path: '/admin/employees', icon: Users },
       { label: 'Maintenance & Damage', path: '/admin/maintenance', icon: Wrench },
       { label: 'Purchases', path: '/admin/purchases', icon: ShoppingCart },
+      { label: 'Purchase Expenses', path: '/admin/expenditure', icon: RotateCcw },
     ],
   },
   {

@@ -57,10 +57,10 @@ export function LoginPage() {
   const fillDemo = (role) => {
     setError('');
     if (role === 'ADMIN') {
-      setEmail('admin@velocehr.com');
+      setEmail('admin@geoplanet.local');
       setPassword('Admin@123');
     } else {
-      setEmail('employee@velocehr.com');
+      setEmail('employee@geoplanet.local');
       setPassword('Employee@123');
     }
   };
