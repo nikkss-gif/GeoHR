@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatDate } from '@/utils/formatters';
 
 export function EmployeeCustodyPage() {
@@ -648,158 +649,89 @@ export function EmployeeCustodyPage() {
             </div>
           </DialogHeader>
           {profile && (
-            <div className="space-y-5 text-xs">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                <Card className="p-3 text-center"><p className="text-muted-foreground">Consumables</p><p className="text-lg font-bold">{profile.summary.totalConsumablesIssued}</p></Card>
-                <Card className="p-3 text-center"><p className="text-muted-foreground">Assigned</p><p className="text-lg font-bold text-[#0C7C49]">{profile.summary.returnablesHeldCount}</p></Card>
-                <Card className="p-3 text-center"><p className="text-muted-foreground">Due Soon</p><p className="text-lg font-bold text-amber-600">{profile.summary.upcomingReturnsCount}</p></Card>
-                <Card className="p-3 text-center"><p className="text-muted-foreground">Overdue</p><p className="text-lg font-bold text-rose-600">{profile.summary.overdueCount}</p></Card>
-                <Card className="p-3 text-center"><p className="text-muted-foreground">Damaged / Lost</p><p className="text-lg font-bold">{profile.summary.damagedCount} / {profile.summary.lostCount}</p></Card>
+            <div className="space-y-4 text-xs">
+              <div className="flex flex-wrap items-center gap-4 rounded-xl bg-muted/30 px-4 py-2.5 text-xs">
+                <div><span className="text-muted-foreground">Assigned:</span> <span className="font-bold text-[#0C7C49]">{profile.summary.returnablesHeldCount}</span></div>
+                <div><span className="text-muted-foreground">Overdue:</span> <span className="font-bold text-rose-600">{profile.summary.overdueCount}</span></div>
+                <div><span className="text-muted-foreground">Due Soon:</span> <span className="font-bold text-amber-600">{profile.summary.upcomingReturnsCount}</span></div>
+                <div><span className="text-muted-foreground">Consumables:</span> <span className="font-bold">{profile.summary.totalConsumablesIssued}</span></div>
               </div>
 
-              <div>
-                <h4 className="font-semibold text-sm mb-2">Assigned Items ({profile.returnableHeld.length})</h4>
+              <Tabs defaultValue="assigned" className="space-y-3">
+                <TabsList className="w-full justify-start">
+                  <TabsTrigger value="assigned">Assigned Items ({profile.returnableHeld.length})</TabsTrigger>
+                  <TabsTrigger value="issues">Issue History ({profile.issueHistory?.length || 0})</TabsTrigger>
+                  <TabsTrigger value="returns">Return History ({profile.returnHistory?.length || 0})</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="assigned" className="mt-0">
                 {profile.returnableHeld.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-border/70 p-4 text-center text-muted-foreground">No assigned items.</p>
-                ) : viewMode === 'table' ? (
-        <Card className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="bg-muted/40 text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">Employee ID</th>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {filteredEmployees.map((emp) => (
-                <tr key={emp.id} className="hover:bg-muted/20">
-                  <td className="px-4 py-3 font-mono font-semibold text-[#0C7C49]">{emp.employeeCode}</td>
-                  <td className="px-4 py-3 font-medium">{emp.firstName} {emp.lastName}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{emp.email}</td>
-                  <td className="px-4 py-3"><Badge variant="outline">{emp.status}</Badge></td>
-                  <td className="px-4 py-3 space-x-2">
-                    <Button size="sm" variant="outline" onClick={() => openProfile(emp.id)}>View Items</Button>
-                    <Button size="sm" variant="outline" onClick={() => openAssignModal(emp)}>+ Assign</Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      ) : (
-                  <div className="space-y-2">
-                    {profile.returnableHeld.map((l) => {
-                      const isOverdue = l.expectedReturnDate && new Date(l.expectedReturnDate) < new Date();
-                      return (
-                        <div key={l.id} className="flex flex-col gap-3 rounded-2xl border border-border/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="space-y-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-semibold text-foreground">{l.item?.name}</span>
-                              <span className="font-mono text-[11px] text-[#0C7C49]">{l.issueNo}</span>
-                              {l.serialNumber && <Badge variant="outline">S/N: {l.serialNumber}</Badge>}
-                              {l.purpose && <Badge variant="outline">{l.purpose}</Badge>}
-                            </div>
-                            <p className="text-muted-foreground">
-                              Issued: {formatDate(l.issueDate)} ·{' '}
-                              {l.expectedReturnDate ? (
-                                <>
-                                  Due:{' '}
-                                  <span className={isOverdue ? 'font-semibold text-rose-600' : ''}>
+                  <p className="rounded-xl border border-dashed border-border/70 p-6 text-center text-muted-foreground">No assigned items.</p>
+                ) : (
+                  <div className="overflow-x-auto rounded-xl border border-border/60 max-h-[320px] overflow-y-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-muted/40 text-muted-foreground">
+                        <tr>
+                          <th className="px-3 py-2.5 font-medium">Item</th>
+                          <th className="px-3 py-2.5 font-medium">Serial #</th>
+                          <th className="px-3 py-2.5 font-medium">Due Date</th>
+                          <th className="px-3 py-2.5 font-medium text-center">Qty</th>
+                          <th className="px-3 py-2.5 font-medium text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/50">
+                        {profile.returnableHeld.map((l) => {
+                          const isOverdue = l.expectedReturnDate && new Date(l.expectedReturnDate) < new Date();
+                          return (
+                            <tr key={l.id} className="hover:bg-muted/20">
+                              <td className="px-3 py-2.5">
+                                <p className="font-semibold text-foreground">{l.item?.name}</p>
+                                <p className="text-[11px] text-muted-foreground">
+                                  <span className="font-mono text-[#0C7C49]">{l.issueNo}</span>
+                                  {l.purpose ? ` · ${l.purpose}` : ''}
+                                </p>
+                              </td>
+                              <td className="px-3 py-2.5 font-mono text-muted-foreground">{l.serialNumber || '—'}</td>
+                              <td className="px-3 py-2.5">
+                                {l.expectedReturnDate ? (
+                                  <span className={isOverdue ? 'font-semibold text-rose-600' : 'text-foreground'}>
                                     {formatDate(l.expectedReturnDate)}
+                                    {isOverdue ? ' (Overdue)' : ''}
                                   </span>
-                                </>
-                              ) : viewMode === 'table' ? (
-        <Card className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="bg-muted/40 text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">Employee ID</th>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {filteredEmployees.map((emp) => (
-                <tr key={emp.id} className="hover:bg-muted/20">
-                  <td className="px-4 py-3 font-mono font-semibold text-[#0C7C49]">{emp.employeeCode}</td>
-                  <td className="px-4 py-3 font-medium">{emp.firstName} {emp.lastName}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{emp.email}</td>
-                  <td className="px-4 py-3"><Badge variant="outline">{emp.status}</Badge></td>
-                  <td className="px-4 py-3 space-x-2">
-                    <Button size="sm" variant="outline" onClick={() => openProfile(emp.id)}>View Items</Button>
-                    <Button size="sm" variant="outline" onClick={() => openAssignModal(emp)}>+ Assign</Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      ) : (
-                                <span className="font-medium text-[#0C7C49]">Permanent</span>
-                              )}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <Badge variant="outline">Remaining: {l.remainingQty}</Badge>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setReturnTarget(l);
-                                setReturnForm({ returnQty: l.remainingQty, condition: 'GOOD', remarks: '' });
-                              }}
-                            >
-                              <RotateCcw className="h-3.5 w-3.5" />
-                              Return
-                            </Button>
-                          </div>
-                        </div>
-                      );
-                    })}
+                                ) : (
+                                  <span className="font-medium text-[#0C7C49]">Permanent</span>
+                                )}
+                              </td>
+                              <td className="px-3 py-2.5 text-center font-semibold tabular-nums">{l.remainingQty}</td>
+                              <td className="px-3 py-2.5 text-right">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-7 px-2.5 text-xs"
+                                  onClick={() => {
+                                    setReturnTarget(l);
+                                    setReturnForm({ returnQty: l.remainingQty, condition: 'GOOD', remarks: '' });
+                                  }}
+                                >
+                                  <RotateCcw className="h-3 w-3" />
+                                  Return
+                                </Button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
                 )}
-              </div>
+                </TabsContent>
 
-              <div>
-                <h4 className="font-semibold text-sm mb-2">Issue History ({profile.issueHistory.length})</h4>
+                <TabsContent value="issues" className="mt-0">
                 {profile.issueHistory.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-border/70 p-4 text-center text-muted-foreground">No issue history recorded.</p>
-                ) : viewMode === 'table' ? (
-        <Card className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="bg-muted/40 text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">Employee ID</th>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {filteredEmployees.map((emp) => (
-                <tr key={emp.id} className="hover:bg-muted/20">
-                  <td className="px-4 py-3 font-mono font-semibold text-[#0C7C49]">{emp.employeeCode}</td>
-                  <td className="px-4 py-3 font-medium">{emp.firstName} {emp.lastName}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{emp.email}</td>
-                  <td className="px-4 py-3"><Badge variant="outline">{emp.status}</Badge></td>
-                  <td className="px-4 py-3 space-x-2">
-                    <Button size="sm" variant="outline" onClick={() => openProfile(emp.id)}>View Items</Button>
-                    <Button size="sm" variant="outline" onClick={() => openAssignModal(emp)}>+ Assign</Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      ) : (
-                  <div className="overflow-x-auto rounded-2xl border border-border/60">
+                  <p className="rounded-xl border border-dashed border-border/70 p-6 text-center text-muted-foreground">No issue history recorded.</p>
+                ) : (
+                  <div className="overflow-x-auto rounded-xl border border-border/60 max-h-[320px] overflow-y-auto">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-muted/40 text-muted-foreground">
                         <tr>
@@ -828,42 +760,13 @@ export function EmployeeCustodyPage() {
                     </table>
                   </div>
                 )}
-              </div>
+                </TabsContent>
 
-              <div>
-                <h4 className="font-semibold text-sm mb-2">Return History ({profile.returnHistory.length})</h4>
+                <TabsContent value="returns" className="mt-0">
                 {profile.returnHistory.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-border/70 p-4 text-center text-muted-foreground">No returns recorded yet.</p>
-                ) : viewMode === 'table' ? (
-        <Card className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="bg-muted/40 text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">Employee ID</th>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {filteredEmployees.map((emp) => (
-                <tr key={emp.id} className="hover:bg-muted/20">
-                  <td className="px-4 py-3 font-mono font-semibold text-[#0C7C49]">{emp.employeeCode}</td>
-                  <td className="px-4 py-3 font-medium">{emp.firstName} {emp.lastName}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{emp.email}</td>
-                  <td className="px-4 py-3"><Badge variant="outline">{emp.status}</Badge></td>
-                  <td className="px-4 py-3 space-x-2">
-                    <Button size="sm" variant="outline" onClick={() => openProfile(emp.id)}>View Items</Button>
-                    <Button size="sm" variant="outline" onClick={() => openAssignModal(emp)}>+ Assign</Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      ) : (
-                  <div className="overflow-x-auto rounded-2xl border border-border/60">
+                  <p className="rounded-xl border border-dashed border-border/70 p-6 text-center text-muted-foreground">No returns recorded yet.</p>
+                ) : (
+                  <div className="overflow-x-auto rounded-xl border border-border/60 max-h-[320px] overflow-y-auto">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-muted/40 text-muted-foreground">
                         <tr>
@@ -888,7 +791,8 @@ export function EmployeeCustodyPage() {
                     </table>
                   </div>
                 )}
-              </div>
+                </TabsContent>
+              </Tabs>
             </div>
           )}
         </DialogContent>

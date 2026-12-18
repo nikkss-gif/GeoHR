@@ -1,5 +1,8 @@
 import { Router } from 'express';
+import multer from 'multer';
+import path from 'path';
 import * as invCtrl from '../controllers/inventory.controller.js';
+import { INVOICE_UPLOAD_DIR, ALLOWED_INVOICE_MIMES } from '../services/invoice.service.js';
 import { authenticate, authorizeSystemRoles } from '../middlewares/auth.middleware.js';
 import { resolveCompanyContext } from '../middlewares/company.middleware.js';
 
@@ -10,6 +13,21 @@ const MGMT_ROLES = ['SUPER_ADMIN', 'COMPANY_ADMIN', 'INVENTORY_MANAGER', 'STOREK
 const STOCK_ROLES = ['SUPER_ADMIN', 'COMPANY_ADMIN', 'INVENTORY_MANAGER', 'STOREKEEPER'];
 const PROC_ROLES = ['SUPER_ADMIN', 'COMPANY_ADMIN', 'INVENTORY_MANAGER', 'PURCHASE_MANAGER', 'STOREKEEPER', 'ACCOUNTANT'];
 const APPROVE_ROLES = ['SUPER_ADMIN', 'COMPANY_ADMIN', 'INVENTORY_MANAGER', 'DEPT_MANAGER', 'PROJECT_MANAGER'];
+
+const invoiceUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, INVOICE_UPLOAD_DIR),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '').toLowerCase();
+      cb(null, `inv-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`);
+    },
+  }),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (ALLOWED_INVOICE_MIMES.has(file.mimetype)) cb(null, true);
+    else cb(new Error('Only PDF, JPG, and PNG files are allowed for invoices.'));
+  },
+});
 
 // Dashboard (Management / Auditors)
 router.get('/dashboard', authorizeSystemRoles(...MGMT_ROLES), invCtrl.getDashboard);
@@ -99,5 +117,11 @@ router.get('/procurement/expenditure', authorizeSystemRoles(...PROC_ROLES, 'AUDI
 // Reports & CSV Export
 router.get('/reports', authorizeSystemRoles(...MGMT_ROLES), invCtrl.getInventoryReport);
 router.get('/reports/export', authorizeSystemRoles(...MGMT_ROLES), invCtrl.exportInventoryReportCsv);
+
+// Centralized Invoice Management
+router.get('/invoices', authorizeSystemRoles(...MGMT_ROLES), invCtrl.listInvoices);
+router.post('/invoices/upload', authorizeSystemRoles(...STOCK_ROLES, ...PROC_ROLES), invoiceUpload.single('file'), invCtrl.uploadInvoiceFile);
+router.post('/invoices', authorizeSystemRoles(...STOCK_ROLES, ...PROC_ROLES), invCtrl.saveInvoiceStatus);
+router.get('/invoices/:id/download', authorizeSystemRoles(...MGMT_ROLES), invCtrl.downloadInvoice);
 
 export default router;

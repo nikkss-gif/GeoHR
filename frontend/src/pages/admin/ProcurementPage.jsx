@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { formatCurrency, formatDate } from '@/utils/formatters';
+import { InvoiceField, InvoiceBadge, DEFAULT_INVOICE_STATE, validateInvoiceState, persistTransactionInvoice } from '@/components/shared/InvoiceField';
 
 export function ProcurementPage() {
   const { currency } = useCompany();
@@ -23,6 +24,8 @@ export function ProcurementPage() {
   const [items, setItems] = useState([]);
 
   const [addOpen, setAddOpen] = useState(false);
+  const [grnInvoice, setGrnInvoice] = useState(DEFAULT_INVOICE_STATE);
+  const [invoiceMap, setInvoiceMap] = useState({});
   const [editing, setEditing] = useState(null);
   const [search, setSearch] = useState('');
   const [dateFrom, setDateFrom] = useState('');
@@ -41,12 +44,16 @@ export function ProcurementPage() {
 
   const loadAll = async () => {
     try {
-      const [grnRes, supRes, locRes, itRes] = await Promise.all([
+      const [grnRes, supRes, locRes, itRes, invs] = await Promise.all([
         inventoryApi.listGoodsReceipts(),
         inventoryApi.listSuppliers(),
         inventoryApi.listLocations(),
         inventoryApi.listItems(),
+        inventoryApi.listInvoices({ entityType: 'GOODS_RECEIPT' }).catch(() => []),
       ]);
+      const map = {};
+      (invs || []).forEach((inv) => { map[inv.entityId] = inv; });
+      setInvoiceMap(map);
       setReceipts(grnRes || []);
       setSuppliers(supRes || []);
       setLocations(locRes || []);
@@ -99,8 +106,13 @@ export function ProcurementPage() {
       toast({ title: 'Please select item, store, and valid quantity', variant: 'error' });
       return;
     }
+    const invErr = validateInvoiceState(grnInvoice);
+    if (invErr) {
+      toast({ title: 'Invoice required', description: invErr, variant: 'error' });
+      return;
+    }
     try {
-      await inventoryApi.createGoodsReceipt({
+      const created = await inventoryApi.createGoodsReceipt({
         supplierId: suppliers[0]?.id || '',
         locationId: form.locationId,
         receiptDate: form.receiptDate || undefined,
@@ -119,6 +131,10 @@ export function ProcurementPage() {
           },
         ],
       });
+      if (created?.id) {
+        await persistTransactionInvoice('GOODS_RECEIPT', created.id, grnInvoice);
+      }
+      setGrnInvoice(DEFAULT_INVOICE_STATE);
       toast({ title: 'Purchase added & stock updated', variant: 'success' });
       setAddOpen(false);
       loadAll();
@@ -185,7 +201,7 @@ export function ProcurementPage() {
                 <th className="px-4 py-3">Purchase #</th>
                 <th className="px-4 py-3">Item</th>
                 <th className="px-4 py-3">Qty</th>
-                <th className="px-4 py-3">Invoice #</th>
+                <th className="px-4 py-3">Invoice</th>
                 <th className="px-4 py-3">Total Price</th>
                 <th className="px-4 py-3">Date</th>
                 <th className="px-4 py-3">Actions</th>
@@ -201,7 +217,9 @@ export function ProcurementPage() {
                       {(g.lines || []).map((l) => l.item?.name || 'Item').join(', ') || '—'}
                     </td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{totalQty || '—'}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{g.invoiceNumber || '—'}</td>
+                    <td className="px-4 py-3">
+                      <InvoiceBadge invoice={invoiceMap[g.id]} />
+                    </td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{formatCurrency(g.totalAcceptedAmount, currency)}</td>
                     <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{formatDate(g.receiptDate)}</td>
                     <td className="px-4 py-3">
@@ -274,6 +292,7 @@ export function ProcurementPage() {
               <Label>Remarks</Label>
               <Input value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} placeholder="Add purchase notes (optional)" maxLength={200} />
             </div>
+            <InvoiceField value={grnInvoice} onChange={setGrnInvoice} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setAddOpen(false)}>Cancel</Button>
               <Button type="submit">{editing ? 'Save Changes' : 'Add Purchase'}</Button>

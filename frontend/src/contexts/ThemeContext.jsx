@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+
+const THEME_STORAGE_KEY = 'geoplanet_inventory_theme';
 
 const ThemeContext = createContext({
   theme: 'light',
@@ -7,8 +8,20 @@ const ThemeContext = createContext({
   setTheme: () => {},
 });
 
-function applyDomTheme(nextTheme) {
+function getInitialTheme() {
+  if (typeof window === 'undefined') return 'light';
+  const saved = localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem('velocehr_theme');
+  return saved === 'dark' ? 'dark' : 'light';
+}
+
+function applyDomTheme(nextTheme, atomic = false) {
+  if (typeof document === 'undefined') return;
   const root = document.documentElement;
+
+  if (atomic) {
+    root.classList.add('theme-switching');
+  }
+
   if (nextTheme === 'dark') {
     root.classList.add('dark');
     root.style.colorScheme = 'dark';
@@ -16,56 +29,57 @@ function applyDomTheme(nextTheme) {
     root.classList.remove('dark');
     root.style.colorScheme = 'light';
   }
-  localStorage.setItem('geoplanet_inventory_theme', nextTheme);
+
+  localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  localStorage.removeItem('velocehr_theme');
+
+  if (atomic) {
+    // Force synchronous style recalculation so Header, Sidebar, Main, Cards, and Portals
+    // commit the new theme in the exact same frame with zero stagger.
+    void root.offsetHeight;
+    requestAnimationFrame(() => {
+      root.classList.remove('theme-switching');
+    });
+  }
 }
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(() => {
-    const saved = (localStorage.getItem('geoplanet_inventory_theme') || localStorage.getItem('velocehr_theme'));
-    return saved === 'dark' ? 'dark' : 'light';
-  });
-  const timerRef = useRef(null);
+  const [theme, setThemeState] = useState(getInitialTheme);
 
   useEffect(() => {
-    applyDomTheme(theme);
+    applyDomTheme(theme, false);
   }, [theme]);
 
-  const applyWithTransition = (nextOrUpdater) => {
-    const nextTheme = typeof nextOrUpdater === 'function' ? nextOrUpdater(theme) : nextOrUpdater;
-    if (nextTheme === theme) return;
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === THEME_STORAGE_KEY && (e.newValue === 'dark' || e.newValue === 'light')) {
+        applyDomTheme(e.newValue, true);
+        setThemeState(e.newValue);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
-    const prefersReduced =
-      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const setTheme = useCallback((nextOrUpdater) => {
+    setThemeState((prev) => {
+      const next = (typeof nextOrUpdater === 'function' ? nextOrUpdater(prev) : nextOrUpdater) === 'dark' ? 'dark' : 'light';
+      if (next !== prev) applyDomTheme(next, true);
+      return next;
+    });
+  }, []);
 
-    if (typeof document !== 'undefined' && typeof document.startViewTransition === 'function' && !prefersReduced) {
-      document.startViewTransition(() => {
-        flushSync(() => {
-          setThemeState(nextTheme);
-        });
-        applyDomTheme(nextTheme);
-      });
-      return;
-    }
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const next = prev === 'light' ? 'dark' : 'light';
+      applyDomTheme(next, true);
+      return next;
+    });
+  }, []);
 
-    const root = document.documentElement;
-    if (timerRef.current) clearTimeout(timerRef.current);
-    root.classList.add('theme-transition');
-    void root.offsetWidth;
-    setThemeState(nextTheme);
-    applyDomTheme(nextTheme);
-    timerRef.current = setTimeout(() => {
-      root.classList.remove('theme-transition');
-    }, 380);
-  };
+  const value = useMemo(() => ({ theme, setTheme, toggleTheme }), [theme, setTheme, toggleTheme]);
 
-  const setTheme = (next) => applyWithTransition(next);
-  const toggleTheme = () => applyWithTransition((prev) => (prev === 'light' ? 'dark' : 'light'));
-
-  return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export const useTheme = () => useContext(ThemeContext);

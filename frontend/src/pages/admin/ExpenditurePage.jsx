@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { InvoiceBadge } from '@/components/shared/InvoiceField';
 import { formatCurrency, formatDate } from '@/utils/formatters';
 
 export function ExpenditurePage() {
@@ -22,9 +23,20 @@ export function ExpenditurePage() {
   const [dateTo, setDateTo] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [invoiceMap, setInvoiceMap] = useState({});
 
   const load = () => {
-    inventoryApi.getExpenditure().then(setData).catch((err) => toast({ title: 'Error', description: err.message, variant: 'error' }));
+    Promise.all([
+      inventoryApi.getExpenditure(),
+      inventoryApi.listInvoices({ entityType: 'GOODS_RECEIPT' }).catch(() => []),
+    ])
+      .then(([exp, invs]) => {
+        setData(exp);
+        const map = {};
+        (invs || []).forEach((inv) => { map[inv.entityId] = inv; });
+        setInvoiceMap(map);
+      })
+      .catch((err) => toast({ title: 'Error', description: err.message, variant: 'error' }));
   };
 
   useEffect(() => {
@@ -140,7 +152,7 @@ export function ExpenditurePage() {
               <th className="px-3 py-2">GRN #</th>
               <th className="px-3 py-2">Date</th>
               <th className="px-3 py-2">Supplier</th>
-              <th className="px-3 py-2">Invoice #</th>
+              <th className="px-3 py-2">Invoice</th>
               <th className="px-3 py-2 text-right">Accepted Total</th>
               <th className="px-3 py-2 text-right">Action</th>
             </tr>
@@ -151,7 +163,7 @@ export function ExpenditurePage() {
                 <td className="px-3 py-2 font-mono font-semibold text-[#0C7C49]">{g.grnNo}</td>
                 <td className="px-3 py-2">{formatDate(g.receiptDate)}</td>
                 <td className="px-3 py-2">{g.supplier?.name}</td>
-                <td className="px-3 py-2">{g.invoiceNumber || '—'}</td>
+                <td className="px-3 py-2"><InvoiceBadge invoice={invoiceMap[g.id]} /></td>
                 <td className="px-3 py-2 text-right font-semibold tabular-nums">{formatCurrency(g.totalAcceptedAmount, currency)}</td>
                 <td className="px-3 py-2 text-right">
                   <Button

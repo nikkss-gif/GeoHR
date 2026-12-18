@@ -3,6 +3,7 @@ import * as invService from '../services/inventory.service.js';
 import * as custodyService from '../services/custody.service.js';
 import * as procService from '../services/procurement.service.js';
 import * as reportService from '../services/inventoryReport.service.js';
+import * as invoiceService from '../services/invoice.service.js';
 
 export const getDashboard = asyncHandler(async (req, res) => {
   const data = await invService.getInventoryDashboard(req.companyId, req.query);
@@ -264,4 +265,44 @@ export const updateReceiptPayment = asyncHandler(async (req, res) => {
 export const deleteGoodsReceipt = asyncHandler(async (req, res) => {
   const data = await procService.deleteGoodsReceipt(req.companyId, req.params.id);
   res.json({ success: true, data });
+});
+
+
+export const uploadInvoiceFile = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: 'No invoice file uploaded.' });
+  }
+  res.status(201).json({
+    success: true,
+    data: {
+      fileName: req.file.originalname,
+      filePath: req.file.path,
+      mimeType: req.file.mimetype,
+      fileSize: req.file.size,
+    },
+  });
+});
+
+export const saveInvoiceStatus = asyncHandler(async (req, res) => {
+  const data = await invoiceService.recordInvoiceAttachment({
+    companyId: req.companyId,
+    entityType: req.body.entityType,
+    entityId: req.body.entityId,
+    invoiceStatus: req.body.invoiceStatus,
+    fileMeta: req.body.fileMeta,
+    userId: req.user?.id,
+  });
+  res.status(201).json({ success: true, data });
+});
+
+export const listInvoices = asyncHandler(async (req, res) => {
+  const data = await invoiceService.listInvoices(req.companyId, req.query);
+  res.json({ success: true, data });
+});
+
+export const downloadInvoice = asyncHandler(async (req, res) => {
+  const rec = await invoiceService.getInvoiceForDownload(req.companyId, req.params.id);
+  res.setHeader('Content-Type', rec.mimeType || 'application/octet-stream');
+  res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(rec.fileName || 'invoice')}"`);
+  res.sendFile(rec.filePath);
 });

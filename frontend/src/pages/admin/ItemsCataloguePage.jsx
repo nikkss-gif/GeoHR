@@ -395,7 +395,7 @@ export function ItemsCataloguePage() {
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">{item.category?.name || '—'}</td>
                       <td className="px-4 py-3">
-                        <Badge variant="outline" className={item.itemType === 'RETURNABLE' ? 'bg-[#EBF5F0] text-[#0C7C49]' : 'bg-slate-100 text-slate-700'}>
+                        <Badge variant="outline" className={item.itemType === 'RETURNABLE' ? 'bg-[#EBF5F0] text-[#0C7C49] dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}>
                           {item.itemType}
                         </Badge>
                       </td>

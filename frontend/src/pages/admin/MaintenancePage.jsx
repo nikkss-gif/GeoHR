@@ -6,6 +6,7 @@ import { useCompany } from '@/contexts/CompanyContext';
 import { useToast } from '@/contexts/ToastContext';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { InvoiceField, DEFAULT_INVOICE_STATE, validateInvoiceState, persistTransactionInvoice } from '@/components/shared/InvoiceField';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +36,7 @@ export function MaintenancePage() {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [maintInvoice, setMaintInvoice] = useState(DEFAULT_INVOICE_STATE);
   const [editing, setEditing] = useState(null);
 
   const [form, setForm] = useState({
@@ -81,9 +83,16 @@ export function MaintenancePage() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
+    const invErr = validateInvoiceState(maintInvoice);
+    if (invErr) {
+      toast({ title: 'Invoice required', description: invErr, variant: 'error' });
+      return;
+    }
     try {
-      await inventoryApi.createMaintenance(form);
+      const created = await inventoryApi.createMaintenance(form);
+      await persistTransactionInvoice('MAINTENANCE', created?.id, maintInvoice);
       toast({ title: 'Maintenance ticket logged', variant: 'success' });
+      setMaintInvoice(DEFAULT_INVOICE_STATE);
       setModalOpen(false);
       load();
     } catch (err) {
@@ -307,6 +316,7 @@ export function MaintenancePage() {
             </div>
             <div><Label>Service Vendor</Label><Input value={form.vendorName} onChange={(e) => setForm({ ...form, vendorName: e.target.value })} placeholder="Repair vendor or internal technician" maxLength={100} /></div>
             <div><Label>Issue Description *</Label><Input value={form.issueDescription} onChange={(e) => setForm({ ...form, issueDescription: e.target.value })} placeholder="Describe damage or repair needed" minLength={3} maxLength={250} required /></div>
+            <InvoiceField value={maintInvoice} onChange={setMaintInvoice} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
               <Button type="submit"><CheckCircle2 className="h-4 w-4" />Create Ticket</Button>

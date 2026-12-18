@@ -159,6 +159,18 @@ export const inventoryApi = {
   getReport: (params) => apiClient.get('/inventory/reports', { params }).then((r) => r.data.data),
   exportReportCsv: (params) =>
     apiClient.get('/inventory/reports/export', { params, responseType: 'blob' }).then((r) => r.data),
+  // Centralized Invoices
+  listInvoices: (params) => apiClient.get('/inventory/invoices', { params }).then((r) => r.data.data),
+  uploadInvoice: (file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return apiClient
+      .post('/inventory/invoices/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data.data);
+  },
+  saveInvoiceStatus: (payload) => apiClient.post('/inventory/invoices', payload).then((r) => r.data.data),
+  downloadInvoiceBlob: (id) =>
+    apiClient.get(`/inventory/invoices/${id}/download`, { responseType: 'blob' }).then((r) => r.data),
 };
 
 export function triggerBlobDownload(blob, filename) {

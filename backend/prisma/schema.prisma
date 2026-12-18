@@ -1115,3 +1115,27 @@ model MaintenanceRecord {
   @@index([companyId, repairStatus])
   @@map("maintenance_records")
 }
+
+
+enum InvoiceStatus {
+  YES
+  NO
+}
+
+model InvoiceAttachment {
+  id            String        @id @default(cuid())
+  companyId     String        @map("company_id")
+  entityType    String        @map("entity_type") // GOODS_RECEIPT | STOCK_MOVEMENT | MAINTENANCE
+  entityId      String        @map("entity_id")
+  invoiceStatus InvoiceStatus @map("invoice_status")
+  fileName      String?       @map("file_name")
+  filePath      String?       @map("file_path")
+  mimeType      String?       @map("mime_type")
+  fileSize      Int?          @map("file_size")
+  uploadedById  String?       @map("uploaded_by_id")
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  @@unique([entityType, entityId])
+  @@index([companyId, entityType])
+  @@map("invoice_attachments")
+}
