@@ -566,7 +566,7 @@ export function EmployeeCustodyPage() {
                 </div>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <Label>Quantity *</Label>
                 <Input
@@ -618,7 +618,7 @@ export function EmployeeCustodyPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>Add Internal Employee</DialogTitle></DialogHeader>
           <form onSubmit={handleCreateEmployee} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><Label>First Name *</Label><Input value={empForm.firstName} onChange={(e) => setEmpForm({ ...empForm, firstName: e.target.value })} required /></div>
               <div><Label>Last Name *</Label><Input value={empForm.lastName} onChange={(e) => setEmpForm({ ...empForm, lastName: e.target.value })} required /></div>
               <div><Label>Work Email *</Label><Input type="email" value={empForm.email} onChange={(e) => setEmpForm({ ...empForm, email: e.target.value })} required /></div>
@@ -902,7 +902,7 @@ export function EmployeeCustodyPage() {
               <p className="text-xs text-muted-foreground">
                 <span className="font-semibold text-foreground">{returnTarget.item?.name}</span> ({returnTarget.issueNo})
               </p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <Label>Quantity *</Label>
                   <Input

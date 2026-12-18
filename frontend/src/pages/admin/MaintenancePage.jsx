@@ -152,12 +152,12 @@ export function MaintenancePage() {
         }
       />
 
-      <Card className="p-4 flex flex-wrap items-center gap-2">
-        <div className="relative flex-1 min-w-[200px]">
+      <Card className="p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
+        <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tickets..." className="pl-10" />
         </div>
-        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-44">
+        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-44">
           <option value="">All Statuses</option>
           <option value="REPORTED">Reported</option>
           <option value="UNDER_INSPECTION">Under Inspection</option>
@@ -166,8 +166,8 @@ export function MaintenancePage() {
           <option value="NOT_REPAIRABLE">Not Repairable</option>
           <option value="SCRAPPED">Scrapped</option>
         </Select>
-        <div className="w-36"><Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} /></div>
-        <div className="w-36"><Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} /></div>
+        <div className="w-full sm:w-36"><Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} /></div>
+        <div className="w-full sm:w-36"><Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} /></div>
         {(search || statusFilter || dateFrom || dateTo) && (
           <Button size="sm" variant="ghost" onClick={() => { setSearch(''); setStatusFilter(''); setDateFrom(''); setDateTo(''); }}>
             <RotateCcw className="h-3.5 w-3.5" /> Reset
@@ -183,7 +183,7 @@ export function MaintenancePage() {
       </div>
 
       {statusChart.length > 0 && (
-        <Card className="p-5">
+        <Card className="p-5 overflow-hidden">
           <div className="mb-2 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-semibold">Repair Cost by Status</h3>
@@ -210,8 +210,9 @@ export function MaintenancePage() {
       {filteredRecords.length === 0 ? (
         <EmptyState icon={Wrench} title="No maintenance records" description="Log a repair request or damaged asset to track it here." actionLabel="Log Ticket" onAction={openCreate} />
       ) : (
-        <Card className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[600px] text-left text-xs">
             <thead className="bg-muted/40 text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">ID</th>
@@ -290,6 +291,7 @@ export function MaintenancePage() {
               ))}
             </tbody>
           </table>
+          </div>
         </Card>
       )}
 
@@ -297,7 +299,7 @@ export function MaintenancePage() {
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>Log Damaged Asset / Repair Request</DialogTitle></DialogHeader>
           <form onSubmit={handleCreate} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><Label>Item *</Label><Select value={form.itemId} onChange={(e) => setForm({ ...form, itemId: e.target.value })}>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</Select></div>
               <div><Label>Store *</Label><Select value={form.locationId} onChange={(e) => setForm({ ...form, locationId: e.target.value })}>{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select></div>
               <div><Label>Quantity *</Label><Input type="number" min="1" max="1000" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} required /></div>

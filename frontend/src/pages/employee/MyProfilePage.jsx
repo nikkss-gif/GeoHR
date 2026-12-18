@@ -353,7 +353,7 @@ export function MyProfilePage() {
             </div>
             <div className="space-y-1.5">
               <Label>Country & Postal Code</Label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Input
                   value={form.country}
                   onChange={(e) => setForm({ ...form, country: e.target.value })}

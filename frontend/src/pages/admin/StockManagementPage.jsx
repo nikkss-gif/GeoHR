@@ -334,7 +334,7 @@ export function StockManagementPage() {
             <Card className="p-5 space-y-3">
               <h3 className="text-sm font-semibold flex items-center gap-2"><ArrowDownToLine className="h-4 w-4 text-[#0C7C49]" />Direct Stock In</h3>
               <form onSubmit={handleStockIn} className="space-y-3">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div><Label>Item</Label><Select value={stockIn.itemId} onChange={(e) => setStockIn({ ...stockIn, itemId: e.target.value })}>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</Select></div>
                   <div><Label>Store</Label><Select value={stockIn.locationId} onChange={(e) => setStockIn({ ...stockIn, locationId: e.target.value })}>{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select></div>
                   <div><Label>Quantity</Label><Input type="number" min="1" value={stockIn.quantity} onChange={(e) => setStockIn({ ...stockIn, quantity: e.target.value })} /></div>
@@ -348,7 +348,7 @@ export function StockManagementPage() {
             <Card className="p-5 space-y-3">
               <h3 className="text-sm font-semibold flex items-center gap-2"><SlidersHorizontal className="h-4 w-4 text-[#0C7C49]" />Authorized Stock Adjustment</h3>
               <form onSubmit={handleAdjust} className="space-y-3">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div><Label>Item</Label><Select value={adj.itemId} onChange={(e) => setAdj({ ...adj, itemId: e.target.value })}>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</Select></div>
                   <div><Label>Store</Label><Select value={adj.locationId} onChange={(e) => setAdj({ ...adj, locationId: e.target.value })}>{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select></div>
                   <div><Label>Type</Label><Select value={adj.adjustmentType} onChange={(e) => setAdj({ ...adj, adjustmentType: e.target.value })}><option value="ADD">Add (+)</option><option value="SUBTRACT">Subtract (-)</option><option value="DAMAGED">Mark Damaged</option><option value="MISSING">Mark Missing</option></Select></div>
@@ -362,7 +362,7 @@ export function StockManagementPage() {
             <Card className="p-5 space-y-3">
               <h3 className="text-sm font-semibold flex items-center gap-2"><ArrowLeftRight className="h-4 w-4 text-[#0C7C49]" />Inter-Store Stock Transfer</h3>
               <form onSubmit={handleTransfer} className="space-y-3">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div><Label>Item</Label><Select value={trf.itemId} onChange={(e) => setTrf({ ...trf, itemId: e.target.value })}>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</Select></div>
                   <div><Label>Quantity</Label><Input type="number" min="1" value={trf.quantity} onChange={(e) => setTrf({ ...trf, quantity: e.target.value })} /></div>
                   <div><Label>From Store</Label><Select value={trf.fromLocationId} onChange={(e) => setTrf({ ...trf, fromLocationId: e.target.value })}>{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select></div>
@@ -375,7 +375,7 @@ export function StockManagementPage() {
             <Card className="p-5 space-y-3">
               <h3 className="text-sm font-semibold flex items-center gap-2"><ClipboardCheck className="h-4 w-4 text-[#0C7C49]" />Physical Stock Count</h3>
               <form onSubmit={handleCount} className="space-y-3">
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div><Label>Item</Label><Select value={cnt.itemId} onChange={(e) => setCnt({ ...cnt, itemId: e.target.value })}>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</Select></div>
                   <div><Label>Store</Label><Select value={cnt.locationId} onChange={(e) => setCnt({ ...cnt, locationId: e.target.value })}>{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select></div>
                   <div><Label>Counted Qty</Label><Input type="number" min="0" value={cnt.countedQty} onChange={(e) => setCnt({ ...cnt, countedQty: e.target.value })} /></div>

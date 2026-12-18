@@ -304,7 +304,7 @@ export function ItemsCataloguePage() {
             </div>
             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 pt-2 border-t border-border/50">
               <span className="text-xs font-medium text-muted-foreground">Created Date:</span>
-              <div className="grid grid-cols-[1fr_auto_1fr] sm:flex items-center gap-2 w-full sm:w-auto">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
                 <div className="w-full sm:w-40"><Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} /></div>
                 <span className="text-xs text-muted-foreground text-center">to</span>
                 <div className="w-full sm:w-40"><Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} /></div>

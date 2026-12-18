@@ -55,10 +55,8 @@ export async function broadcastAnnouncement({ title, message, link = null }) {
 const INVENTORY_NOTIFICATION_FILTER = {
   AND: [
     {
-      NOT: {
-        type: {
-          in: ['LEAVE', 'PAYROLL', 'ATTENDANCE', 'DOCUMENT'],
-        },
+      type: {
+        in: ['ANNOUNCEMENT', 'SYSTEM'],
       },
     },
     { NOT: { title: { contains: 'Leave', mode: 'insensitive' } } },

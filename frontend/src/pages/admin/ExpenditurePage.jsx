@@ -56,7 +56,7 @@ export function ExpenditurePage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card className="p-5">
+        <Card className="p-5 min-w-0 overflow-hidden">
           <h3 className="text-sm font-semibold mb-3">Supplier-wise Spending</h3>
           <div className="h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -71,7 +71,7 @@ export function ExpenditurePage() {
           </div>
         </Card>
 
-        <Card className="p-5">
+        <Card className="p-5 min-w-0 overflow-hidden">
           <h3 className="text-sm font-semibold mb-3">Category-wise Spending</h3>
           <div className="h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -87,7 +87,7 @@ export function ExpenditurePage() {
         </Card>
       </div>
 
-      <Card className="p-5 overflow-x-auto space-y-4">
+      <Card className="p-5 space-y-4 min-w-0 overflow-hidden">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <h3 className="text-sm font-semibold">Recent Accepted Purchase Register</h3>
           <div className="flex flex-wrap items-center gap-2">
@@ -99,14 +99,15 @@ export function ExpenditurePage() {
               <option value="">All Suppliers</option>
               {supplierOptions.map((s) => <option key={s} value={s}>{s}</option>)}
             </Select>
-            <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-36" title="From Date" />
-            <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-36" title="To Date" />
+            <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full sm:w-36" title="From Date" />
+            <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full sm:w-36" title="To Date" />
             {(search || supplierFilter || dateFrom || dateTo) && (
               <Button size="sm" variant="outline" onClick={() => { setSearch(''); setSupplierFilter(''); setDateFrom(''); setDateTo(''); }}>Reset</Button>
             )}
           </div>
         </div>
-        <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[540px] text-left text-xs">
           <thead className="bg-muted/40 text-muted-foreground">
             <tr>
               <th className="px-3 py-2">GRN #</th>
@@ -128,6 +129,7 @@ export function ExpenditurePage() {
             ))}
           </tbody>
         </table>
+        </div>
       </Card>
     </div>
   );

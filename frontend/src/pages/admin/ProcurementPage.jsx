@@ -236,7 +236,7 @@ export function ProcurementPage() {
                 ))}
               </Select>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label>Quantity *</Label>
                 <Input type="number" min="1" max="10000" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} required />

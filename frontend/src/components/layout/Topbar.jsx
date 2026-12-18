@@ -40,7 +40,7 @@ const ADMIN_TOP_PILLS = [
   { label: 'Dashboard', path: '/admin/dashboard' },
   { label: 'Inventory', path: '/admin/items' },
   { label: 'Allocations', path: '/admin/allocations' },
-  { label: 'Returns', path: '/admin/returns' },
+  { label: 'Staff Inventory', path: '/admin/employees' },
   { label: 'Purchases', path: '/admin/purchases' },
   { label: 'Stock', path: '/admin/stock' },
 ];
@@ -195,7 +195,7 @@ export function Topbar({ onOpenMobileMenu }) {
             <span className="text-[13px] sm:text-base font-semibold tracking-tight text-foreground truncate">GeoPlanet Inventory</span>
           </NavLink>
 
-          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#CBE4D6] bg-[#EBF5F0] px-3 py-1 text-xs font-semibold text-[#0C7C49]">
+          <span className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-[#CBE4D6] bg-[#EBF5F0] px-3 py-1 text-xs font-semibold text-[#0C7C49]">
             <Building className="h-3.5 w-3.5 shrink-0" />
             <span className="max-w-[180px] truncate">{company?.name || 'GeoPlanet Solution Pvt. Ltd.'}</span>
           </span>
@@ -204,7 +204,7 @@ export function Topbar({ onOpenMobileMenu }) {
         {/* Center: Quixotic Pill Navigation */}
         <nav
           aria-label="Primary"
-          className="hidden md:flex items-center gap-1 rounded-full bg-background p-1 border border-border/50"
+          className="hidden xl:flex items-center gap-1 rounded-full bg-background p-1 border border-border/50"
         >
           {topPills.map((pill) => (
             <NavLink
@@ -230,7 +230,7 @@ export function Topbar({ onOpenMobileMenu }) {
           <div className="relative">
             {searchExpanded ? (
               <div className="flex items-center">
-                <div className="relative w-44 sm:w-60">
+                <div className="relative w-36 sm:w-60">
                   <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                   <Input
                     autoFocus
@@ -251,7 +251,7 @@ export function Topbar({ onOpenMobileMenu }) {
                   </button>
                 </div>
                 {searchQuery.trim() ? (
-                  <div className="absolute right-0 top-11 z-50 w-72 rounded-2xl border border-border bg-popover p-2 shadow-elevated animate-in fade-in-0 zoom-in-95">
+                  <div className="absolute right-0 top-11 z-50 w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-border bg-popover p-2 shadow-elevated animate-in fade-in-0 zoom-in-95">
                     {moduleMatches.length === 0 && employeeMatches.length === 0 ? (
                       <p className="px-3 py-2 text-xs text-muted-foreground">No matches found</p>
                     ) : (

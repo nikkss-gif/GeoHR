@@ -319,7 +319,7 @@ export function AssetAllocationsPage() {
         <DialogContent className="max-w-2xl">
           <DialogHeader><DialogTitle>Allocate Office Asset / Material</DialogTitle></DialogHeader>
           <form onSubmit={handleAllocate} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><Label>Assigned Person *</Label><Select value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })}>{employees.map((e) => <option key={e.id} value={e.id}>{e.firstName} {e.lastName}</option>)}</Select></div>
               <div><Label>Expected Return Date (Returnables)</Label><Input type="date" value={form.expectedReturnDate} onChange={(e) => setForm({ ...form, expectedReturnDate: e.target.value })} /></div>
               <div>
@@ -341,7 +341,7 @@ export function AssetAllocationsPage() {
             <div className="space-y-2 border-t border-border/60 pt-3">
               <div className="flex justify-between"><Label>Items to Allocate</Label><Button type="button" size="sm" variant="outline" onClick={() => setForm({ ...form, lines: [...form.lines, { itemId: items[0]?.id || '', issuedQty: 1, serialNumber: '', conditionAtIssue: 'GOOD' }] })}>+ Add Item</Button></div>
               {form.lines.map((ln, idx) => (
-                <div key={idx} className="grid grid-cols-3 gap-2">
+                <div key={idx} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <Select value={ln.itemId} onChange={(e) => { const n = [...form.lines]; n[idx].itemId = e.target.value; setForm({ ...form, lines: n }); }}>{items.map((i) => <option key={i.id} value={i.id}>{i.name} (Avail: {i.availableQty})</option>)}</Select>
                   <Input type="number" min="1" value={ln.issuedQty} onChange={(e) => { const n = [...form.lines]; n[idx].issuedQty = e.target.value; setForm({ ...form, lines: n }); }} placeholder="Qty" />
                   <Input value={ln.serialNumber} onChange={(e) => { const n = [...form.lines]; n[idx].serialNumber = e.target.value; setForm({ ...form, lines: n }); }} placeholder="Asset Tag / Serial" />

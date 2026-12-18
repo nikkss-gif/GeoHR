@@ -170,7 +170,7 @@ export function CatalogueRequestPage() {
             )}
             <div><Label>Department</Label><Select value={form.departmentId} onChange={(e) => setForm({ ...form, departmentId: e.target.value })}><option value="">Select Department</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</Select></div>
             <div><Label>Project (Optional)</Label><Select value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })}><option value="">General Office</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div><Label>Required Date</Label><Input type="date" value={form.requiredDate} onChange={(e) => setForm({ ...form, requiredDate: e.target.value })} /></div>
               <div><Label>Priority</Label><Select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}><option value="NORMAL">Normal</option><option value="HIGH">High</option><option value="URGENT">Urgent</option></Select></div>
             </div>

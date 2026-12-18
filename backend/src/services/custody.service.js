@@ -122,7 +122,7 @@ export async function createMaterialRequest(companyId, userId, employeeId, data)
       m.id,
       'New Material Request',
       `${created.requestNo} submitted for ${created.purpose}.`,
-      '/admin/requests'
+      '/admin/allocations'
     );
   }
 
