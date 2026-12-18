@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { IndianRupee, Search } from 'lucide-react';
+import { IndianRupee, Search, Trash2 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { inventoryApi } from '@/api/services';
 import { useCompany } from '@/contexts/CompanyContext';
@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { formatCurrency, formatDate } from '@/utils/formatters';
 
 export function ExpenditurePage() {
@@ -19,10 +20,31 @@ export function ExpenditurePage() {
   const [supplierFilter, setSupplierFilter] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const load = () => {
+    inventoryApi.getExpenditure().then(setData).catch((err) => toast({ title: 'Error', description: err.message, variant: 'error' }));
+  };
 
   useEffect(() => {
-    inventoryApi.getExpenditure().then(setData).catch((err) => toast({ title: 'Error', description: err.message, variant: 'error' }));
+    load();
   }, []);
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await inventoryApi.deleteGoodsReceipt(deleteTarget.id);
+      toast({ title: 'Purchase record deleted', description: `${deleteTarget.grnNo} removed.`, variant: 'success' });
+      setDeleteTarget(null);
+      load();
+    } catch (err) {
+      toast({ title: 'Delete failed', description: err.message, variant: 'error' });
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   if (!data) return null;
 
@@ -64,7 +86,7 @@ export function ExpenditurePage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5E9E6" vertical={false} />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip formatter={(v) => formatCurrency(v, currency)} cursor={{ fill: 'rgba(12, 124, 73, 0.08)' }} />
+                <Tooltip formatter={(v) => [formatCurrency(v, currency), 'Total Spent']} cursor={{ fill: 'rgba(12, 124, 73, 0.08)' }} />
                 <Bar dataKey="amount" fill="#0C7C49" radius={[12, 12, 12, 12]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
@@ -79,7 +101,7 @@ export function ExpenditurePage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5E9E6" vertical={false} />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip formatter={(v) => formatCurrency(v, currency)} cursor={{ fill: 'rgba(12, 124, 73, 0.08)' }} />
+                <Tooltip formatter={(v) => [formatCurrency(v, currency), 'Total Spent']} cursor={{ fill: 'rgba(12, 124, 73, 0.08)' }} />
                 <Bar dataKey="amount" fill="#94B9A6" radius={[12, 12, 12, 12]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
@@ -89,7 +111,12 @@ export function ExpenditurePage() {
 
       <Card className="p-5 space-y-4 min-w-0 overflow-hidden">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <h3 className="text-sm font-semibold">Recent Accepted Purchase Register</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold">Recent Accepted Purchase Register</h3>
+            <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+              {filteredReceipts.length}
+            </span>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-full sm:w-52">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -99,8 +126,8 @@ export function ExpenditurePage() {
               <option value="">All Suppliers</option>
               {supplierOptions.map((s) => <option key={s} value={s}>{s}</option>)}
             </Select>
-            <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full sm:w-36" title="From Date" />
-            <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full sm:w-36" title="To Date" />
+            <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} placeholder="From date" className="w-full sm:w-36" title="From Date" />
+            <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} placeholder="To date" className="w-full sm:w-36" title="To Date" />
             {(search || supplierFilter || dateFrom || dateTo) && (
               <Button size="sm" variant="outline" onClick={() => { setSearch(''); setSupplierFilter(''); setDateFrom(''); setDateTo(''); }}>Reset</Button>
             )}
@@ -115,6 +142,7 @@ export function ExpenditurePage() {
               <th className="px-3 py-2">Supplier</th>
               <th className="px-3 py-2">Invoice #</th>
               <th className="px-3 py-2 text-right">Accepted Total</th>
+              <th className="px-3 py-2 text-right">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50">
@@ -125,12 +153,34 @@ export function ExpenditurePage() {
                 <td className="px-3 py-2">{g.supplier?.name}</td>
                 <td className="px-3 py-2">{g.invoiceNumber || '—'}</td>
                 <td className="px-3 py-2 text-right font-semibold tabular-nums">{formatCurrency(g.totalAcceptedAmount, currency)}</td>
+                <td className="px-3 py-2 text-right">
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="h-7 w-7 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                    onClick={() => setDeleteTarget(g)}
+                    aria-label={`Delete ${g.grnNo}`}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
         </div>
       </Card>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title="Delete Purchase Record"
+        description={`Are you sure you want to delete ${deleteTarget?.grnNo || 'this record'}? This will remove the purchase receipt from expenditure tracking.`}
+        confirmLabel="Delete"
+        loading={deleting}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

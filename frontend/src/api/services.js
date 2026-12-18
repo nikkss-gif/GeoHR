@@ -147,6 +147,8 @@ export const inventoryApi = {
   createGoodsReceipt: (payload) => apiClient.post('/inventory/procurement/receipts', payload).then((r) => r.data.data),
   updateReceiptPayment: (id, payload) =>
     apiClient.patch(`/inventory/procurement/receipts/${id}/payment`, payload).then((r) => r.data.data),
+  deleteGoodsReceipt: (id) =>
+    apiClient.delete(`/inventory/procurement/receipts/${id}`).then((r) => r.data.data),
   listMaintenance: (params) => apiClient.get('/inventory/maintenance', { params }).then((r) => r.data.data),
   createMaintenance: (payload) => apiClient.post('/inventory/maintenance', payload).then((r) => r.data.data),
   updateMaintenance: (id, payload) => apiClient.patch(`/inventory/maintenance/${id}`, payload).then((r) => r.data.data),

@@ -84,6 +84,7 @@ router.post('/procurement/orders', authorizeSystemRoles('SUPER_ADMIN', 'COMPANY_
 router.get('/procurement/receipts', authorizeSystemRoles(...PROC_ROLES, 'AUDITOR_VIEWER'), invCtrl.listGoodsReceipts);
 router.post('/procurement/receipts', authorizeSystemRoles(...STOCK_ROLES, 'PURCHASE_MANAGER'), invCtrl.createGoodsReceipt);
 router.patch('/procurement/receipts/:id/payment', authorizeSystemRoles(...PROC_ROLES), invCtrl.updateReceiptPayment);
+router.delete('/procurement/receipts/:id', authorizeSystemRoles(...PROC_ROLES), invCtrl.deleteGoodsReceipt);
 
 // Maintenance & Damage
 router.get('/maintenance', authorizeSystemRoles(...MGMT_ROLES), invCtrl.listMaintenance);

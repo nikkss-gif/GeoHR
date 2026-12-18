@@ -458,3 +458,14 @@ export async function updateGoodsReceiptPayment(companyId, id, data) {
     },
   });
 }
+
+
+export async function deleteGoodsReceipt(companyId, id) {
+  const existing = await prisma.goodsReceipt.findFirst({ where: { id, companyId } });
+  if (!existing) throw new ApiError(404, 'Goods receipt not found.');
+  await prisma.$transaction(async (tx) => {
+    await tx.goodsReceiptLine.deleteMany({ where: { grnId: id } });
+    await tx.goodsReceipt.delete({ where: { id } });
+  });
+  return { deleted: true, id };
+}

@@ -259,3 +259,9 @@ export const updateReceiptPayment = asyncHandler(async (req, res) => {
   const data = await procService.updateGoodsReceiptPayment(req.companyId, req.params.id, req.body);
   res.json({ success: true, data });
 });
+
+
+export const deleteGoodsReceipt = asyncHandler(async (req, res) => {
+  const data = await procService.deleteGoodsReceipt(req.companyId, req.params.id);
+  res.json({ success: true, data });
+});
