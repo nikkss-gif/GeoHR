@@ -4,6 +4,7 @@ import { inventoryApi, triggerBlobDownload } from '@/api/services';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useToast } from '@/contexts/ToastContext';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { PaginationBar, usePagination } from '@/components/shared/PaginationBar';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -117,6 +118,7 @@ export function InventoryReportsPage() {
   const totalIssued = headers.includes('Issued') ? filteredRows.reduce((s, r) => s + Number(r.Issued || 0), 0) : null;
   const moneyKey = ['StockValue', 'TotalAmount', 'Amount', 'TotalValue', 'Spent', 'Cost'].find((k) => headers.includes(k));
   const totalMoney = moneyKey ? filteredRows.reduce((s, r) => s + Number(r[moneyKey] || 0), 0) : null;
+  const pagination = { page, totalPages: Math.max(1, Math.ceil(filteredRows.length / pageSize)), total: filteredRows.length, limit: pageSize };
 
   return (
     <div className="space-y-6">
@@ -220,6 +222,7 @@ export function InventoryReportsPage() {
                 ))}
               </tbody>
             </table>
+          <PaginationBar pagination={pagination} onPageChange={setPage} />
             {totalPages > 1 && (
               <div className="flex items-center justify-between border-t border-border/50 px-4 py-3 text-xs text-muted-foreground">
                 <span>Page {safePage} of {totalPages} ({sortedRows.length} rows)</span>

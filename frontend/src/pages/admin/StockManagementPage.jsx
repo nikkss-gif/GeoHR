@@ -4,6 +4,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import { inventoryApi } from '@/api/services';
 import { useToast } from '@/contexts/ToastContext';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { PaginationBar, usePagination } from '@/components/shared/PaginationBar';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -171,6 +172,9 @@ export function StockManagementPage() {
     return Array.from(map.values()).slice(0, 6);
   }, [filteredLedger]);
 
+  const { page: balPage, setPage: setBalPage, pageSize: balSize, setPageSize: setBalSize, paginatedItems: pagedBalances, pagination: balPagination } = usePagination(filteredBalances, 10);
+  const { page: ledPage, setPage: setLedPage, pageSize: ledSize, setPageSize: setLedSize, paginatedItems: pagedLedger, pagination: ledPagination } = usePagination(filteredLedger, 10);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -247,7 +251,7 @@ export function StockManagementPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
-                {filteredBalances.map((b) => (
+                {pagedBalances.map((b) => (
                   <tr key={b.id} className="hover:bg-muted/20">
                     <td className="px-4 py-3">
                       <p className="font-semibold text-foreground">{b.item?.name}</p>
@@ -293,6 +297,7 @@ export function StockManagementPage() {
                 ))}
               </tbody>
             </table>
+            <PaginationBar pagination={balPagination} onPageChange={setBalPage} pageSize={balSize} onPageSizeChange={setBalSize} />
           </Card>
         </TabsContent>
 
@@ -312,7 +317,7 @@ export function StockManagementPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
-                {filteredLedger.map((m) => (
+                {pagedLedger.map((m) => (
                   <tr key={m.id} className="hover:bg-muted/20">
                     <td className="px-4 py-3 text-muted-foreground">{formatDateTime(m.createdAt)}</td>
                     <td className="px-4 py-3 font-mono">{m.referenceNumber || '—'}</td>
@@ -326,6 +331,7 @@ export function StockManagementPage() {
                 ))}
               </tbody>
             </table>
+            <PaginationBar pagination={ledPagination} onPageChange={setLedPage} pageSize={ledSize} onPageSizeChange={setLedSize} />
           </Card>
         </TabsContent>
 

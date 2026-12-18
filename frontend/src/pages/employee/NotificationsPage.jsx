@@ -5,6 +5,7 @@ import { notificationApi } from '@/api/services';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { PaginationBar, usePagination } from '@/components/shared/PaginationBar';
 import { DataTableToolbar } from '@/components/shared/DataTableToolbar';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
@@ -119,6 +120,8 @@ export function NotificationsPage() {
     }
   };
 
+  const { page, setPage, pageSize, setPageSize, paginatedItems: pagedNotifs, pagination } = usePagination(filtered, 10);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -178,7 +181,7 @@ export function NotificationsPage() {
             </div>
           ) : (
             <div className="divide-y divide-border">
-              {filtered.map((n) => (
+              {pagedNotifs.map((n) => (
                 <div
                   key={n.id}
                   className={`flex items-start justify-between gap-4 p-4 transition-colors hover:bg-muted/40 ${
@@ -205,6 +208,7 @@ export function NotificationsPage() {
             </div>
           )}
         </CardContent>
+          <PaginationBar pagination={pagination} onPageChange={setPage} pageSize={pageSize} onPageSizeChange={setPageSize} />
       </Card>
 
       {isAdmin ? (

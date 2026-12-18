@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { PaginationBar, usePagination } from '@/components/shared/PaginationBar';
 import { InvoiceBadge } from '@/components/shared/InvoiceField';
 import { formatCurrency, formatDate } from '@/utils/formatters';
 
@@ -58,10 +59,8 @@ export function ExpenditurePage() {
     }
   };
 
-  if (!data) return null;
-
-  const supplierOptions = Array.from(new Set((data.recentReceipts || []).map((g) => g.supplier?.name).filter(Boolean)));
-  const filteredReceipts = (data.recentReceipts || []).filter((g) => {
+  const supplierOptions = Array.from(new Set((data?.recentReceipts || []).map((g) => g.supplier?.name).filter(Boolean)));
+  const filteredReceipts = (data?.recentReceipts || []).filter((g) => {
     const q = search.trim().toLowerCase();
     const matchesQ = !q ||
       (g.grnNo || '').toLowerCase().includes(q) ||
@@ -73,6 +72,14 @@ export function ExpenditurePage() {
     const matchesTo = !dateTo || (d && d <= new Date(`${dateTo}T23:59:59`));
     return matchesQ && matchesSup && matchesFrom && matchesTo;
   });
+
+  const { page, setPage, pageSize, setPageSize, paginatedItems: pagedReceipts, pagination } = usePagination(filteredReceipts, 10);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, supplierFilter, dateFrom, dateTo]);
+
+  if (!data) return null;
 
   return (
     <div className="space-y-6">
@@ -109,12 +116,12 @@ export function ExpenditurePage() {
           <h3 className="text-sm font-semibold mb-3">Category-wise Spending</h3>
           <div className="h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.byCategory}>
+              <BarChart data={[...(data.byCategory || [])].sort((a, b) => b.amount - a.amount).slice(0, 6)}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5E9E6" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(v) => [formatCurrency(v, currency), 'Total Spent']} cursor={{ fill: 'rgba(12, 124, 73, 0.08)' }} />
-                <Bar dataKey="amount" fill="#94B9A6" radius={[12, 12, 12, 12]} maxBarSize={36} />
+                <Bar dataKey="amount" fill="#0C7C49" radius={[12, 12, 12, 12]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -158,7 +165,7 @@ export function ExpenditurePage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50">
-            {filteredReceipts.map((g) => (
+            {pagedReceipts.map((g) => (
               <tr key={g.id}>
                 <td className="px-3 py-2 font-mono font-semibold text-[#0C7C49]">{g.grnNo}</td>
                 <td className="px-3 py-2">{formatDate(g.receiptDate)}</td>
@@ -182,6 +189,7 @@ export function ExpenditurePage() {
           </tbody>
         </table>
         </div>
+        <PaginationBar pagination={pagination} onPageChange={setPage} pageSize={pageSize} onPageSizeChange={setPageSize} />
       </Card>
 
       <ConfirmDialog

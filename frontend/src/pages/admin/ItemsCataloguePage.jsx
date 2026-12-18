@@ -5,6 +5,7 @@ import { inventoryApi } from '@/api/services';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useToast } from '@/contexts/ToastContext';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { PaginationBar, usePagination } from '@/components/shared/PaginationBar';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -249,6 +250,8 @@ export function ItemsCataloguePage() {
     setDateTo('');
   };
 
+  const { page, setPage, pageSize, setPageSize, paginatedItems: pagedItems, pagination } = usePagination(filteredItems, 10);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -387,7 +390,7 @@ export function ItemsCataloguePage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/50">
-                  {filteredItems.map((item) => (
+                  {pagedItems.map((item) => (
                     <tr key={item.id} className="hover:bg-muted/20">
                       <td className="px-4 py-3">
                         <p className="font-semibold text-foreground">{item.name}</p>
@@ -435,6 +438,7 @@ export function ItemsCataloguePage() {
                   ))}
                 </tbody>
               </table>
+          <PaginationBar pagination={pagination} onPageChange={setPage} pageSize={pageSize} onPageSizeChange={setPageSize} />
             </Card>
           )}
         </TabsContent>

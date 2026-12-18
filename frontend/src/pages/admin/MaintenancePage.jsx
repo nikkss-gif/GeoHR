@@ -5,6 +5,7 @@ import { inventoryApi } from '@/api/services';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useToast } from '@/contexts/ToastContext';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { PaginationBar, usePagination } from '@/components/shared/PaginationBar';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { InvoiceField, DEFAULT_INVOICE_STATE, validateInvoiceState, persistTransactionInvoice } from '@/components/shared/InvoiceField';
 import { Card } from '@/components/ui/card';
@@ -147,6 +148,8 @@ export function MaintenancePage() {
     0
   );
 
+  const { page, setPage, pageSize, setPageSize, paginatedItems: pagedRecords, pagination } = usePagination(filteredRecords, 10);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -233,7 +236,7 @@ export function MaintenancePage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border/50">
-              {filteredRecords.map((r) => (
+              {pagedRecords.map((r) => (
                 <tr key={r.id} className="hover:bg-muted/20">
                   <td className="px-4 py-3 font-mono font-semibold text-[#0C7C49]">{r.ticketNo}</td>
                   <td className="px-4 py-3">
@@ -301,6 +304,7 @@ export function MaintenancePage() {
             </tbody>
           </table>
           </div>
+          <PaginationBar pagination={pagination} onPageChange={setPage} pageSize={pageSize} onPageSizeChange={setPageSize} />
         </Card>
       )}
 

@@ -4,6 +4,7 @@ import { inventoryApi } from '@/api/services';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useToast } from '@/contexts/ToastContext';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { PaginationBar, usePagination } from '@/components/shared/PaginationBar';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -157,6 +158,12 @@ export function ProcurementPage() {
     });
   }, [receipts, search, dateFrom, dateTo]);
 
+  const { page, setPage, pageSize, setPageSize, paginatedItems: pagedReceipts, pagination } = usePagination(filtered, 10);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, dateFrom, dateTo]);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -208,9 +215,9 @@ export function ProcurementPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border/50">
-              {filtered.map((g) => {
+              {pagedReceipts.map((g) => {
                 const totalQty = (g.lines || []).reduce((s, l) => s + Number(l.acceptedQty || l.receivedQty || 0), 0);
-                return (
+return (
                   <tr key={g.id} className="hover:bg-muted/20">
                     <td className="px-4 py-3 font-mono font-semibold text-[#0C7C49] whitespace-nowrap">{g.grnNo}</td>
                     <td className="px-4 py-3 font-medium">
@@ -232,6 +239,7 @@ export function ProcurementPage() {
               })}
             </tbody>
           </table>
+          <PaginationBar pagination={pagination} onPageChange={setPage} pageSize={pageSize} onPageSizeChange={setPageSize} />
         </Card>
       )}
 
